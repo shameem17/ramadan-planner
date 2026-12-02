@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-night: var(--night);
+  --color-gold: #d6b56d;
+  --color-gold-ink: var(--gold-ink);
+  --font-sans: "Hind Siliguri", "Manrope Variable", system-ui, sans-serif;
+  --font-arabic: "Amiri", serif;
+}
+
+:root {
+  --bg: #f7f5ef; --surface: #ffffff; --ink: #102d26; --muted: #52635d;
+  --line: #ddd8ca; --night: #102d26; --gold-ink: #76591b;
+  --arabic-scale: 1;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #14231f; --surface: #1b2e28; --ink: #f1eee4; --muted: #aebdb6;
+  --line: #30463e; --night: #0d1a17; --gold-ink: #d6b56d;
+  color-scheme: dark;
+}
+:root[lang="en"] { --font-sans: "Manrope Variable", "Hind Siliguri", system-ui, sans-serif; }
+
+@layer base {
+  body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); line-height: 1.7; }
+  :focus-visible { outline: 2px solid var(--gold-ink); outline-offset: 3px; }
+  main:focus { outline: none; }
+  h1, h2 { font-weight: 600; line-height: 1.4; text-wrap: balance; }
+}
+
+.arabic { font-family: var(--font-arabic); font-size: calc(1.9rem * var(--arabic-scale)); line-height: 2.1; }
+
+/* Night panel: the only place the geometric lattice appears. */
+.night-panel {
+  background-color: var(--night);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' fill='none' stroke='%23d6b56d' stroke-opacity='.13'%3E%3Cpath d='M16 16h24v24H16zM28 11l17 17-17 17-17-17zM0 28h11M45 28h11M28 0v11M28 45v11'/%3E%3C/svg%3E");
+  color: #f7f5ef;
+}
+.night-panel :focus-visible { outline-color: #d6b56d; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
