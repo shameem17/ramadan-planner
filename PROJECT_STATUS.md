@@ -1,47 +1,31 @@
-# Project status — 2026-12-02
+# Project status — 2026-12-03
 
-Ramadan 1448 is about 68 days away (Umm al-Qura estimate, early February 2027).
+## Done and verified (Chromium, production build)
+- Design system (tokens, light/dark, reusable components), sidebar and bottom navigation.
+- Screens: Home, Planner, Daily Tracker, Quran list and reader, Hadith, Duas, Prayer Times, Progress, Settings.
+- IndexedDB (Dexie) storage, bookmarks, goals, journal, habits.
+- JSON backup, validated restore, full deletion.
+- Offline-bundled content: surahs 1, 67, 93–114; Bukhari chapter 30; 18 duas.
+- Typecheck, 17 unit tests, production build, 51 browser interaction checks, axe audit (11 routes, both themes),
+  no horizontal overflow at 320px with largest text.
 
-## Done and verified
-- **Phase 1:** architecture, folder structure, navigation map, database schema (design only), data flow,
-  content-source research, design system.
-- **Phase 2:** Vite + React + strict TypeScript + Tailwind; hash router; responsive shell (side rail / tab bar);
-  Bengali default with English; light, dark and system theme; UI and Arabic text size; Hijri offset;
-  Gregorian and Hijri date, moon shape and Ramadan countdown; offline notice; error boundary; build-time CSP.
-- Checks: typecheck, 8 unit tests, production build; Chromium at 360px and 1280px: no horizontal overflow
-  (also at largest text), preferences survive reload, no console errors, no third-party requests.
+## Written but NOT verified live
+- QuranEnc and AlQuran Cloud (other 90 surahs): blocked in the build environment. Only the failure path was tested.
+- Recitation audio (Islamic Network): only the failure path.
+- Remote hadith chapters: the dataset was reachable from the build script; fetching from the app itself was not tested.
+- Run `npm run verify:apis`, then open surah 2, play an ayah, open Muslim chapter 13.
 
 ## Not done
-- Planner, Quran, prayer times, hadith, duas, progress: routes show "not built yet".
-- No IndexedDB, PWA/service worker (offline reload does not work), backup, restore, reset or PDF export.
-- Not tested: real phones, Safari, Firefox, screen readers, automated contrast audit, deployment.
-- shadcn/ui, Framer Motion, Dexie, Recharts, Adhan: not installed until used.
+- PWA / service worker: the app does not reload offline and is not installable.
+- Quran juz navigation, full-surah audio, khatam planner; hadith search across chapters; qibla live compass; PDF export.
 - Hijri date changes at midnight, not Maghrib.
+- Not tested: real phones, Safari, Firefox, screen readers, deployment. Main JS chunk is 225 kB gzipped.
 
-## Decisions
-- Hash routing; relative asset base.
-- Self-hosted fonts.
-- Content cache and personal data in separate databases.
-- Quran: QuranEnc (Abu Bakr Zakaria) primary; AlQuran Cloud fallback. quran.com API rejected (needs a server secret).
-- No Bengali Quran transliteration until a verified source exists.
+## Before public release
+1. Scholar review of the dua selection, Bengali surah names and Bengali chapter titles (all editorial).
+2. Hadith Bengali translators are unnamed in the dataset.
+3. Bundled Quran Bengali text comes through `quran-json` (via Tanzil); confirm its terms or replace with a QuranEnc download.
+4. Audio terms are personal/educational use.
 
-## Proposed roadmap change
-Build the database (Phase 4) **before** the planner UI (Phase 3), so no tracker is ever shown that cannot save.
-
-| Order | Work |
-|---|---|
-| next | Dexie schema, repositories, validation, tests (was Phase 4) |
-| then | Daily planner and dashboard (3), with early JSON export as a safety net |
-| then | Prayer times and calendar (5), Quran (6), Hadith and Duas (7), Analytics (8), PWA/restore/PDF (9), QA/deploy (10) |
-
-## Open questions for the owner
-1. Hadith Bengali translators are unnamed in the free dataset. Publish with a clear notice, or obtain a licensed translation first?
-2. Will the app ever be commercial? Recitation audio is offered for personal and educational use.
-3. Who will review the dua list (and any pronunciation) before release?
-4. Please run `npm run verify:apis` and share the output.
-
-## Exact next steps
-1. `npm i dexie dexie-react-hooks`; add `fake-indexeddb` for tests.
-2. `src/db/schema.ts` as in docs/ARCHITECTURE.md section 4; one repository per table group.
-3. Tests: create, edit past day, date keys, offset change leaves records in place.
-4. Planner page `/planner/:date`: day strip, fasting and five-salah one-tap controls first.
+## Next
+PWA, then live-source verification, then Safari and real-device testing.

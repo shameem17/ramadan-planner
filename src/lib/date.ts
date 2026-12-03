@@ -49,3 +49,22 @@ export function ramadanStatus(date: Date, offset = 0): RamadanStatus {
   }
   throw new Error('Ramadan not found')
 }
+
+/** Civil dates of the current Ramadan, or of the next one if it is not Ramadan now. */
+export function ramadanDates(today: Date, offset = 0): Date[] {
+  const status = ramadanStatus(today, offset)
+  let start = status.inRamadan ? addDays(today, 1 - status.day) : addDays(today, status.daysUntil)
+  // Guard against calendar quirks: walk back to the first day.
+  while (toHijri(addDays(start, -1), offset).month === RAMADAN) start = addDays(start, -1)
+  const days: Date[] = []
+  for (let d = start; toHijri(d, offset).month === RAMADAN; d = addDays(d, 1)) days.push(d)
+  return days
+}
+
+/** Parses YYYY-MM-DD as a local date; null for anything that is not a real date. */
+export function fromDateKey(key: string): Date | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key)
+  if (!m) return null
+  const date = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12)
+  return toDateKey(date) === key ? date : null
+}

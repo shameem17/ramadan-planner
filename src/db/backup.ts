@@ -1,0 +1,88 @@
+import { sanitizePreferences, type Preferences } from '../stores/preferences'
+import { db, FAST_STATES, GOAL_METRICS, PRAYERS, SALAH_STATES } from './schema'
+
+export const BACKUP_APP = 'ramadan-companion'
+export const SCHEMA_VERSION = 1
+
+type Row = Record<string, unknown>
+type Check = (v: unknown) => boolean
+const str: Check = (v) => typeof v === 'string' && v.length <= 20_000
+const num: Check = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0
+const bool: Check = (v) => typeof v === 'boolean'
+const date: Check = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)
+const oneOf = (list: readonly string[]): Check => (v) => list.includes(v as string)
+const opt = (check: Check): Check => (v) => v === undefined || check(v)
+const any: Check = (v) => v !== undefined
+
+const shapes: Record<string, Record<string, Check>> = {
+  fasting: { date, status: oneOf(FAST_STATES) },
+  salah: { date, ...Object.fromEntries(PRAYERS.map((p) => [p, opt(oneOf(SALAH_STATES))])), taraweeh: opt(num), tahajjud: opt(bool) },
+  quranLog: { date, pages: num },
+  dailyWorship: { date, morning: opt(bool), evening: opt(bool), istighfar: opt(num), durood: opt(num) },
+  goodDeeds: { id: str, date, text: str },
+  habits: { id: str, title: str },
+  habitLog: { habitId: str, date },
+  goals: { id: str, title: str, metric: oneOf(GOAL_METRICS), target: num, manual: num },
+  journal: { date, text: str },
+  plans: { date, text: str },
+  bookmarks: { id: str, type: oneOf(['ayah', 'hadith', 'dua']), ref: str },
+  meta: { key: str, value: any },
+}
+
+export interface Backup {
+  app: typeof BACKUP_APP
+  schemaVersion: number
+  exportedAt: string
+  preferences: Preferences
+  tables: Record<string, Row[]>
+}
+
+export async function createBackup(preferences: Preferences): Promise<Backup> {
+  const tables: Record<string, Row[]> = {}
+  await db.transaction('r', db.tables, async () => {
+    for (const name of Object.keys(shapes)) tables[name] = (await db.table(name).toArray()) as Row[]
+  })
+  return { app: BACKUP_APP, schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString(), preferences: sanitizePreferences(preferences), tables }
+}
+
+/** Validates everything before anything is written. Unknown fields are dropped. */
+export function parseBackup(text: string): Backup {
+  const data = JSON.parse(text) as Partial<Backup> | null
+  if (!data || data.app !== BACKUP_APP || data.schemaVersion !== SCHEMA_VERSION || typeof data.tables !== 'object' || !data.tables) {
+    throw new Error('not a backup')
+  }
+  const tables: Record<string, Row[]> = {}
+  for (const [name, shape] of Object.entries(shapes)) {
+    const rows: unknown = data.tables[name] ?? []
+    if (!Array.isArray(rows)) throw new Error(name)
+    tables[name] = rows.map((row: unknown) => {
+      if (typeof row !== 'object' || row === null) throw new Error(name)
+      const source = row as Row
+      const clean: Row = { updatedAt: num(source.updatedAt) ? source.updatedAt : Date.now() }
+      for (const [field, check] of Object.entries(shape)) {
+        if (!check(source[field])) throw new Error(`${name}.${field}`)
+        if (source[field] !== undefined) clean[field] = source[field]
+      }
+      return clean
+    })
+  }
+  return { app: BACKUP_APP, schemaVersion: SCHEMA_VERSION, exportedAt: String(data.exportedAt ?? ''), preferences: sanitizePreferences(data.preferences), tables }
+}
+
+/** Replaces all personal data in one transaction. */
+export async function restoreBackup(backup: Backup) {
+  await db.transaction('rw', db.tables, async () => {
+    for (const name of Object.keys(shapes)) {
+      await db.table(name).clear()
+      await db.table(name).bulkPut(backup.tables[name] ?? [])
+    }
+  })
+}
+
+export const countRecords = (backup: Backup) => Object.values(backup.tables).reduce((sum, rows) => sum + rows.length, 0)
+
+export async function deleteAllData() {
+  await db.transaction('rw', db.tables, async () => {
+    for (const table of db.tables) await table.clear()
+  })
+}

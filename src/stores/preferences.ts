@@ -6,6 +6,11 @@ export const LANGUAGES = ['bn', 'en'] as const
 export const THEMES = ['system', 'light', 'dark'] as const
 export const TEXT_SIZES = ['normal', 'large', 'larger'] as const
 
+export const CALC_METHODS = ['Karachi', 'MuslimWorldLeague', 'UmmAlQura', 'Egyptian', 'Dubai', 'Singapore', 'NorthAmerica'] as const
+export const MADHABS = ['hanafi', 'shafi'] as const
+
+export type CalcMethod = (typeof CALC_METHODS)[number]
+export type Madhab = (typeof MADHABS)[number]
 export type Language = (typeof LANGUAGES)[number]
 export type Theme = (typeof THEMES)[number]
 export type TextSize = (typeof TEXT_SIZES)[number]
@@ -16,6 +21,9 @@ export interface Preferences {
   textSize: TextSize
   arabicSize: TextSize
   hijriOffset: number
+  calcMethod: CalcMethod
+  madhab: Madhab
+  showTranslation: boolean
 }
 
 export const defaultPreferences: Preferences = {
@@ -24,6 +32,9 @@ export const defaultPreferences: Preferences = {
   textSize: 'normal',
   arabicSize: 'normal',
   hijriOffset: 0,
+  calcMethod: 'Karachi',
+  madhab: 'hanafi',
+  showTranslation: true,
 }
 
 const oneOf = <T extends string>(options: readonly T[], value: unknown, fallback: T): T =>
@@ -39,6 +50,9 @@ export function sanitizePreferences(input: unknown): Preferences {
     theme: oneOf(THEMES, raw.theme, d.theme),
     textSize: oneOf(TEXT_SIZES, raw.textSize, d.textSize),
     arabicSize: oneOf(TEXT_SIZES, raw.arabicSize, d.arabicSize),
+    calcMethod: oneOf(CALC_METHODS, raw.calcMethod, d.calcMethod),
+    madhab: oneOf(MADHABS, raw.madhab, d.madhab),
+    showTranslation: typeof raw.showTranslation === 'boolean' ? raw.showTranslation : d.showTranslation,
     hijriOffset:
       typeof offset === 'number' && Number.isInteger(offset) && offset >= MIN_HIJRI_OFFSET && offset <= MAX_HIJRI_OFFSET
         ? offset

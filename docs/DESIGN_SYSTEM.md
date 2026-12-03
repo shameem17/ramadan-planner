@@ -1,36 +1,52 @@
 # Design system
 
-Idea: a well-set Bengali almanac for one lunar month. The signature element is the moon: its shape
-follows the Hijri day, on a deep emerald night panel. Everything else stays quiet.
+Idea: a well-set Bengali almanac for one lunar month. Two signature elements carry it:
+the **day arc** (prayers placed at their real clock positions, with the sun on the line)
+and the **thirty moons** of the Ramadan planner. Everything else stays quiet.
 
-## Colour (tokens in `src/styles/index.css`)
+## Tokens (`src/styles/tokens.css`)
+
+### Colour
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| bg | #F7F5EF | #14231F | page |
-| surface | #FFFFFF | #1B2E28 | raised areas |
-| ink | #102D26 | #F1EEE4 | text |
-| muted | #52635D | #AEBDB6 | secondary text |
-| line | #DDD8CA | #30463E | dividers |
-| night | #102D26 | #0D1A17 | feature panel |
-| gold | #D6B56D | #D6B56D | accent on night only |
-| gold-ink | #76591B | #D6B56D | accent text on bg |
+| bg | #F7F5EF | #0F1C18 | page |
+| surface | #FFFEFB | #172723 | inputs, nav, dialogs |
+| sunken | #EEEAE0 | #1F312C | tracks, hover |
+| ink | #102D26 | #EFECE1 | text |
+| muted | #4F605A | #A9BAB2 | secondary text |
+| line | #E0DBCD | #2B403A | dividers (decorative) |
+| edge | #807B6A | #667F76 | control borders |
+| primary / on-primary | #102D26 / #F7F5EF | #D6B56D / #14231F | selected and main action |
+| night | #102D26 | #08130F | feature panels, sidebar |
+| gold | #D6B56D | same | accent on night only |
+| gold-ink | #6F5316 | #DCBD78 | accent text on bg |
+| wash | #F1E8D2 | #2C3222 | notes, current item |
+| danger | #9C2F24 | #F29B8F | destructive |
 
-Brand gold on ivory is too low-contrast for text, hence `gold-ink`.
+### Type
+Noto Serif Bengali 600 (headings, figures), Hind Siliguri 400/600 (UI), Manrope (Latin),
+Amiri (Arabic), Amiri Quran (ayat). All self-hosted.
+Scale (rem): 0.8125, 0.9, 1, 1.125, 1.3125, 1.625, 2.125, 2.875, with line heights tuned for Bengali.
+Never letter-space Bengali. Arabic: `.quran`, `.arabic`, `.arabic-long`, all scaled by `--arabic-scale`.
 
-## Type
-Hind Siliguri (Bengali UI), Manrope (Latin), Amiri (Arabic). Self-hosted, so no font CDN sees visitors.
-Body 16px/1.7. Headings 600, never letter-spaced (breaks Bengali conjuncts). Arabic: `lang="ar" dir="rtl"`, line-height 2.1, never altered.
-Amiri's suitability for Quranic annotation marks must be checked against real text in Phase 6.
+### Spacing, radius, shadow
+4px grid. Page gutter 16 / 24 / 40px. Sections separated by a rule and space, not boxed.
+Radius: sm 4 (fields), md 10 (controls), lg 20 (feature panels), full (chips), arch (3rem top; prayer buttons, book tiles).
+Shadow: raised (selected segment) and overlay (dialog, toast) only.
 
-## Layout
-Left-aligned. Dividers and space before boxes. Radius: 4px controls, 16px feature panel.
-Mobile: one column, bottom tab bar (5), 44px minimum targets. Desktop (>=900px): side rail, content max 62rem.
+### Iconography
+Lucide only, 1.6 stroke, 18–22px, always with a text label or `aria-label`. No emoji.
 
-## Motion and pattern
-No entrance animation. Motion only answers an action; reduced-motion removes it.
-One eight-point-star lattice, on the night panel only, at low opacity.
+### Themes and breakpoints
+Light, dark, or follow device; applied before first paint.
+sm 640 (phone landscape, tablet), md 900 (sidebar replaces bottom bar), lg 1200 (two columns).
+
+### Motion
+Framer Motion: navigation and segmented indicators slide, ticks pop, bars fill, toasts rise, the arc fades in once.
+No section entrance animations. `reducedMotion="user"` plus a CSS guard.
 
 ## Components
-Built so far: AppShell, PageHeader, SegmentedControl, MoonPhase, ErrorBoundary, OfflineNotice.
-shadcn/ui (Radix) primitives are added when a feature needs them (dialog, switch, tabs).
-Framer Motion and Recharts are added in the phases that use them.
+`components/ui`: Button, IconButton, Section, EmptyState, Loading, ErrorState, Bar, Note (primitives);
+Segmented; CheckRow, Stepper (controls); toast, ConfirmDialog (overlays); PageHeader; MoonPhase; DayText; TextActions.
+`components/layout`: AppShell, OfflineNotice.
+Built on native elements; shadcn/ui was not needed and is not installed.

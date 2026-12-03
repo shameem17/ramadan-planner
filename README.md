@@ -2,7 +2,7 @@
 
 Local-first Ramadan companion for Bengali-speaking Muslims. Static web app: no backend, accounts or tracking.
 
-**State:** foundation only. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for what works.
+**State:** all main screens work; not yet a PWA. See [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 ## Setup
 Needs Node 20.19+ or 22.12+.
@@ -23,9 +23,12 @@ Serve over HTTPS (needed later for geolocation and the service worker).
 Not yet deployed anywhere.
 
 ## Privacy
-Preferences are stored in LocalStorage. Fonts are bundled. The current build makes no third-party requests,
-and a Content-Security-Policy in the built page restricts connections to its own origin.
-The host serving the files, and later the public content sources, see ordinary network metadata such as your IP address.
+Records stay in IndexedDB and preferences in LocalStorage. Fonts are bundled. Opening uncached Quran or hadith
+chapters, or playing audio, contacts public content hosts, which see ordinary network metadata such as your IP address.
+No personal record is sent. A Content-Security-Policy limits connections to those hosts.
+
+## Bundled content
+`node scripts/build-content.mjs` regenerates `public/content` from quran-json 3.1.2 and fawazahmed0/hadith-api.
 
 ## Documentation
 [Architecture](docs/ARCHITECTURE.md), [Content sources](docs/API_PLAN.md), [Design system](docs/DESIGN_SYSTEM.md)

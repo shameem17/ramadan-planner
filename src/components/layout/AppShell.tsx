@@ -1,32 +1,21 @@
+import { motion, MotionConfig } from 'framer-motion'
+import { Moon, Sun } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
-import { moreItem, primaryNav, secondaryNav, type NavItem } from '../../app/navigation'
+import { moreItem, moreNav, sidebarGroups, tabNav } from '../../app/navigation'
 import { useI18n } from '../../i18n'
+import { usePreferences } from '../../stores/preferences'
+import { cx } from '../ui/primitives'
+import { Toaster } from '../ui/overlays'
 import { OfflineNotice } from './OfflineNotice'
 
-function RailLink({ item }: { item: NavItem }) {
-  const { t } = useI18n()
-  const Icon = item.icon
-  return (
-    <NavLink
-      to={item.path}
-      end={item.path === '/'}
-      className={({ isActive }) =>
-        `flex min-h-11 items-center gap-3 border-l-2 px-5 ${isActive ? 'border-gold-ink font-semibold text-ink' : 'border-transparent text-muted hover:text-ink'}`
-      }
-    >
-      <Icon aria-hidden size={18} strokeWidth={1.75} />
-      {t.nav[item.key]}
-    </NavLink>
-  )
-}
-
 export function AppShell() {
-  const { t } = useI18n()
+  const { t, tx } = useI18n()
   const { pathname } = useLocation()
+  const update = usePreferences((s) => s.update)
   const main = useRef<HTMLElement>(null)
   const previousPath = useRef(pathname)
-  const inMore = secondaryNav.some((i) => pathname.startsWith(i.path))
+  const inMore = moreNav.some((i) => pathname.startsWith(i.path))
 
   // Move focus to the new page for keyboard and screen-reader users, but not on first load.
   useEffect(() => {
@@ -36,49 +25,67 @@ export function AppShell() {
     main.current?.focus({ preventScroll: true })
   }, [pathname])
 
+  const toggleTheme = () => update({ theme: document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark' })
+
   return (
-    <div className="min-h-dvh min-[900px]:grid min-[900px]:grid-cols-[14rem_1fr]">
-      {/* A button, not an anchor: "#main" would be read as a route by the hash router. */}
-      <button
-        type="button"
-        onClick={() => main.current?.focus()}
-        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-20 focus:bg-surface focus:px-4 focus:py-2"
-      >
-        {t.skipToContent}
-      </button>
+    <MotionConfig reducedMotion="user" transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}>
+      <div className="min-h-dvh md:grid md:grid-cols-[15.5rem_minmax(0,1fr)]">
+        {/* A button, not an anchor: "#main" would be read as a route by the hash router. */}
+        <button type="button" onClick={() => main.current?.focus()} className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-40 focus:bg-surface focus:px-4 focus:py-2">
+          {t.skipToContent}
+        </button>
 
-      <nav aria-label={t.mainNav} className="sticky top-0 hidden h-dvh flex-col border-r border-line py-6 min-[900px]:flex">
-        <p className="mb-6 px-5 text-xl font-semibold">{t.appName}</p>
-        {primaryNav.map((i) => <RailLink key={i.key} item={i} />)}
-        <hr className="mx-5 my-3 border-line" />
-        {secondaryNav.map((i) => <RailLink key={i.key} item={i} />)}
-      </nav>
+        <aside aria-label={t.appName} className="night sticky top-0 hidden h-dvh flex-col overflow-y-auto py-6 md:flex">
+          <p className="px-6 font-display text-xl font-semibold">{t.appName}</p>
+          <p className="px-6 text-xs text-night-muted">{tx('আপনার তথ্য আপনার ডিভাইসেই', 'Your data stays on your device')}</p>
+          <nav aria-label={t.mainNav} className="mt-6 flex-1">
+            {sidebarGroups.map((group, g) => (
+              <ul key={g} className={cx('px-3', g > 0 && 'mt-3 border-t border-white/15 pt-3')}>
+                {group.map(({ key, path, icon: Icon }) => (
+                  <li key={key}>
+                    <NavLink to={path} end={path === '/'} className={({ isActive }) => cx('relative flex min-h-11 items-center gap-3 rounded-md px-3', isActive ? 'font-semibold text-gold' : 'text-night-muted hover:text-on-night')}>
+                      {({ isActive }) => (
+                        <>
+                          {isActive && <motion.span layoutId="side-active" className="absolute inset-0 rounded-md bg-white/10" />}
+                          <Icon aria-hidden size={19} strokeWidth={1.6} className="relative" />
+                          <span className="relative">{t.nav[key]}</span>
+                        </>
+                      )}
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </nav>
+          <button type="button" onClick={toggleTheme} className="mx-3 flex min-h-11 items-center gap-3 rounded-md px-3 text-night-muted hover:text-on-night">
+            <Sun aria-hidden size={19} strokeWidth={1.6} className="hidden [[data-theme=dark]_&]:block" />
+            <Moon aria-hidden size={19} strokeWidth={1.6} className="[[data-theme=dark]_&]:hidden" />
+            {tx('থিম বদলান', 'Switch theme')}
+          </button>
+        </aside>
 
-      <div className="min-w-0">
-        <OfflineNotice />
-        <main ref={main} tabIndex={-1} className="mx-auto max-w-[62rem] px-5 pb-28 pt-6 min-[900px]:px-10 min-[900px]:pb-12">
-          <Outlet />
-        </main>
-      </div>
+        <div className="min-w-0">
+          <OfflineNotice />
+          <main ref={main} tabIndex={-1} className="mx-auto max-w-[68rem] px-4 pb-32 pt-6 sm:px-6 md:px-10 md:pb-16 md:pt-10">
+            <Outlet />
+          </main>
+        </div>
 
-      <nav aria-label={t.mainNav} className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-5 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] min-[900px]:hidden">
-        {[...primaryNav, moreItem].map((i) => {
-          const Icon = i.icon
-          return (
-            <NavLink
-              key={i.key}
-              to={i.path}
-              end={i.path === '/'}
-              className={({ isActive }) =>
-                `flex min-h-16 flex-col items-center justify-center border-t-2 text-sm ${isActive || (i.key === 'more' && inMore) ? 'border-gold-ink font-semibold text-ink' : 'border-transparent text-muted'}`
-              }
-            >
-              <Icon aria-hidden size={20} strokeWidth={1.75} />
-              {t.nav[i.key]}
+        <nav aria-label={t.mainNav} className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
+          {[...tabNav, moreItem].map(({ key, path, icon: Icon }) => (
+            <NavLink key={key} to={path} end={path === '/'} className={({ isActive }) => cx('relative flex min-h-16 flex-col items-center justify-center text-xs', isActive || (key === 'more' && inMore) ? 'font-semibold text-ink' : 'text-muted')}>
+              {({ isActive }) => (
+                <>
+                  {(isActive || (key === 'more' && inMore)) && <motion.span layoutId="tab-active" className="absolute top-1.5 h-8 w-14 rounded-full bg-wash" />}
+                  <Icon aria-hidden size={20} strokeWidth={1.6} className="relative my-1" />
+                  <span className="relative">{t.nav[key]}</span>
+                </>
+              )}
             </NavLink>
-          )
-        })}
-      </nav>
-    </div>
+          ))}
+        </nav>
+        <Toaster />
+      </div>
+    </MotionConfig>
   )
 }

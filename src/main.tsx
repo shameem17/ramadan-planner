@@ -5,6 +5,8 @@ import { ErrorBoundary } from './app/ErrorBoundary'
 import '@fontsource/hind-siliguri/400.css'
 import '@fontsource/hind-siliguri/600.css'
 import '@fontsource/amiri/400.css'
+import '@fontsource/amiri-quran/400.css'
+import '@fontsource/noto-serif-bengali/600.css'
 import '@fontsource-variable/manrope'
 import './styles/index.css'
 

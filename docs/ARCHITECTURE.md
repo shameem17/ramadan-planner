@@ -74,3 +74,8 @@ Backup file: `{ app, schemaVersion, exportedAt, preferences, tables }`; validate
 
 Dexie is the single source of truth for personal records; they are not copied into Zustand.
 Every content hook exposes loading, empty, error (with retry), offline and success states.
+
+## Update 2026-12-03
+Routes added: `/tracker/:date?` (daily records) separate from `/planner` (Ramadan plans and goals). A `plans` table was added.
+Screen copy is written beside each screen as `tx(bangla, english)`; `i18n/` keeps shell vocabulary only.
+Location is stored in `meta`; calculation method and madhab in preferences.

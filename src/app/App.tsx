@@ -1,21 +1,30 @@
+import { lazy, Suspense } from 'react'
 import { createHashRouter, Link, RouterProvider } from 'react-router'
 import { AppShell } from '../components/layout/AppShell'
 import { PageHeader } from '../components/ui/PageHeader'
+import { buttonClass, Loading } from '../components/ui/primitives'
+import { DuasPage } from '../features/duas/DuasPage'
+import { HadithBookPage, HadithPage, HadithSectionPage } from '../features/hadith/HadithPage'
 import { HomePage } from '../features/home/HomePage'
-import { ComingSoonPage, type PlannedFeature } from '../features/placeholder/ComingSoonPage'
-import { MorePage } from '../features/placeholder/MorePage'
+import { MorePage } from '../features/more/MorePage'
+import { PlannerPage } from '../features/planner/PlannerPage'
+import { PrayerPage } from '../features/prayer/PrayerPage'
+import { QuranPage } from '../features/quran/QuranPage'
+import { ReaderPage } from '../features/quran/ReaderPage'
 import { SettingsPage } from '../features/settings/SettingsPage'
+import { TrackerPage } from '../features/tracker/TrackerPage'
 import { useI18n } from '../i18n'
 import { useAppearance } from './useAppearance'
 
-const planned: PlannedFeature[] = ['planner', 'quran', 'prayer', 'hadith', 'duas', 'progress']
+// Recharts is only needed here.
+const ProgressPage = lazy(() => import('../features/progress/ProgressPage'))
 
 function NotFound() {
-  const { t } = useI18n()
+  const { tx } = useI18n()
   return (
     <>
-      <PageHeader title={t.notFound} />
-      <Link to="/" className="text-gold-ink underline underline-offset-4">{t.comingSoon.back}</Link>
+      <PageHeader title={tx('পাতাটি পাওয়া যায়নি', 'Page not found')} />
+      <Link to="/" className={buttonClass()}>{tx('আজকের পাতায় ফিরুন', 'Back to Today')}</Link>
     </>
   )
 }
@@ -25,9 +34,18 @@ const router = createHashRouter([
     element: <AppShell />,
     children: [
       { path: '/', element: <HomePage /> },
+      { path: '/planner', element: <PlannerPage /> },
+      { path: '/tracker/:date?', element: <TrackerPage /> },
+      { path: '/quran', element: <QuranPage /> },
+      { path: '/quran/:surah', element: <ReaderPage /> },
+      { path: '/hadith', element: <HadithPage /> },
+      { path: '/hadith/:book', element: <HadithBookPage /> },
+      { path: '/hadith/:book/:section', element: <HadithSectionPage /> },
+      { path: '/duas', element: <DuasPage /> },
+      { path: '/prayer', element: <PrayerPage /> },
+      { path: '/progress', element: <Suspense fallback={<Loading />}><ProgressPage /></Suspense> },
       { path: '/settings', element: <SettingsPage /> },
       { path: '/more', element: <MorePage /> },
-      ...planned.map((feature) => ({ path: `/${feature}`, element: <ComingSoonPage key={feature} feature={feature} /> })),
       { path: '*', element: <NotFound /> },
     ],
   },

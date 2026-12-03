@@ -6,14 +6,14 @@ import { usePreferences } from '../../stores/preferences'
 export function useDateSummary() {
   const today = useToday()
   const offset = usePreferences((s) => s.hijriOffset)
-  const { t, locale, num } = useI18n()
-  const gregorian = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(today)
+  const { t, tx, num, date } = useI18n()
+  const gregorian = date(today, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
   try {
     const hijri = toHijri(today, offset)
     return {
       gregorian,
       hijriDay: hijri.day,
-      hijri: `${num(hijri.day)} ${t.hijriMonths[hijri.month - 1]} ${num(hijri.year)} ${t.hijriSuffix}`,
+      hijri: `${num(hijri.day)} ${t.hijriMonths[hijri.month - 1]} ${num(hijri.year)} ${tx('হিজরি', 'AH')}`,
       status: ramadanStatus(today, offset),
     }
   } catch {
