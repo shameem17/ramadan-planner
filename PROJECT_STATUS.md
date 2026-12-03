@@ -1,6 +1,6 @@
 # Project status — 2026-12-03
 
-## Ramadan Planner and Daily Tracker (branch feat/ramadan-tracker, not pushed)
+## Ramadan Planner and Daily Tracker (branch feat/ramadan-tracker, pushed, not yet merged)
 - 30-day calendar for this/next and the previous Ramadan; day strip; monthly progress in four separate categories.
 - Records: fasting, five salah, taraweeh, tahajjud, Quran pages/Juz/minutes/listening, adhkar, istighfar, durood,
   duas, sadaqah and deeds, custom habits (yes/no or count; voluntary or personal), goals, notes, journal.
