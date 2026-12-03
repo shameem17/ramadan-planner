@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Minus, Plus, Trash2 } from 'lucide-react'
+import { Minus, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Bar, Button, IconButton } from '../../components/ui/primitives'
 import { newId, saveGoal } from '../../db/repo'
@@ -22,6 +22,7 @@ export function GoalList({ dates }: { dates: string[] }) {
   const [title, setTitle] = useState('')
   const [metric, setMetric] = useState<GoalMetric>('pages')
   const [target, setTarget] = useState('604')
+  const [editing, setEditing] = useState<string | null>(null)
   if (!data) return null
   const summary = summarise(data.records, dates)
 
@@ -29,8 +30,10 @@ export function GoalList({ dates }: { dates: string[] }) {
     e.preventDefault()
     const n = Math.floor(Number(target))
     if (!(n > 0)) return
-    void saveGoal({ id: newId(), title: title.trim() || tx(METRICS[metric][0], METRICS[metric][1]), metric, target: n, manual: 0 })
+    const old = data.goals.find((g) => g.id === editing)
+    void saveGoal({ id: old?.id ?? newId(), title: title.trim() || tx(METRICS[metric][0], METRICS[metric][1]), metric, target: n, manual: old?.manual ?? 0 })
     setTitle('')
+    setEditing(null)
   }
 
   return (
@@ -50,6 +53,7 @@ export function GoalList({ dates }: { dates: string[] }) {
                     <IconButton icon={Plus} label={`${g.title}: ${tx('বাড়ান', 'increase')}`} onClick={() => void saveGoal({ ...g, manual: g.manual + 1 })} />
                   </>
                 )}
+                <IconButton icon={Pencil} label={`${tx('লক্ষ্য সম্পাদনা', 'Edit goal')}: ${g.title}`} onClick={() => { setEditing(g.id); setTitle(g.title); setMetric(g.metric); setTarget(String(g.target)) }} />
                 <IconButton icon={Trash2} label={`${tx('লক্ষ্য মুছুন', 'Delete goal')}: ${g.title}`} onClick={() => void db.goals.delete(g.id)} />
               </div>
               <Bar value={value / g.target} label={g.title} />
@@ -63,7 +67,8 @@ export function GoalList({ dates }: { dates: string[] }) {
           {GOAL_METRICS.map((m) => <option key={m} value={m}>{tx(METRICS[m][0], METRICS[m][1])}</option>)}
         </select>
         <input className="field" type="number" min={1} max={100000} aria-label={tx('লক্ষ্যমাত্রা', 'Target')} value={target} onChange={(e) => setTarget(e.target.value)} />
-        <Button type="submit" variant="primary" className="col-span-2">{tx('লক্ষ্য যোগ করুন', 'Add goal')}</Button>
+        <Button type="submit" variant="primary" className="col-span-2">{editing ? tx('পরিবর্তন সংরক্ষণ', 'Save changes') : tx('লক্ষ্য যোগ করুন', 'Add goal')}</Button>
+        {editing && <Button variant="quiet" className="col-span-2" onClick={() => { setEditing(null); setTitle('') }}>{tx('বাতিল', 'Cancel')}</Button>}
       </form>
     </>
   )

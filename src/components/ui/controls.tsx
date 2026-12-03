@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion'
 import { Check, Minus, Plus } from 'lucide-react'
+import { useState } from 'react'
 import { useI18n } from '../../i18n'
 import { cx, IconButton } from './primitives'
 
@@ -12,23 +13,57 @@ export function CheckRow({ label, detail, checked, onChange, disabled }: { label
         )}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block">{label}</span>
+        <span className="block break-words">{label}</span>
         {detail && <span className="block text-xs text-muted">{detail}</span>}
       </span>
     </button>
   )
 }
 
-export function Stepper({ label, value, onChange, step = 1, max = 9999 }: { label: string; value: number; onChange: (v: number) => void; step?: number; max?: number }) {
+/** Typed entry that saves on every keystroke. Shows the stored value whenever it is not being edited. */
+function NumberInput({ label, value, max, onSet }: { label: string; value: number; max: number; onSet: (v: number) => void }) {
+  const [draft, setDraft] = useState<string | null>(null)
+  return (
+    <input
+      type="number" inputMode="decimal" min={0} max={max} step="any" aria-label={label}
+      className="field w-20 text-center font-display text-lg"
+      value={draft ?? String(value)}
+      onFocus={(e) => { setDraft(String(value)); e.target.select() }}
+      onBlur={() => setDraft(null)}
+      onChange={(e) => {
+        setDraft(e.target.value)
+        const n = Number(e.target.value)
+        if (Number.isFinite(n) && n >= 0) onSet(Math.min(max, n))
+      }}
+    />
+  )
+}
+
+/**
+ * A count with one-tap increments. `onBump` receives a change, not a new total, so that
+ * fast repeated taps are all counted.
+ */
+export function Counter({ label, value, step = 1, quick = [], max, onBump, onSet }: {
+  label: string; value: number; step?: number; quick?: number[]; max: number; onBump: (delta: number) => void; onSet: (v: number) => void
+}) {
   const { num, tx } = useI18n()
   return (
-    <div role="group" aria-label={label} className="flex min-h-14 items-center justify-between gap-3">
-      <span>{label}</span>
-      <span className="flex items-center gap-1">
-        <IconButton icon={Minus} label={`${label}: ${tx('কমান', 'decrease')}`} disabled={value <= 0} onClick={() => onChange(Math.max(0, value - step))} />
-        <output className="min-w-10 text-center font-display text-xl">{num(value)}</output>
-        <IconButton icon={Plus} label={`${label}: ${tx('বাড়ান', 'increase')}`} disabled={value >= max} onClick={() => onChange(Math.min(max, value + step))} />
-      </span>
+    <div role="group" aria-label={label} className="py-2">
+      <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3">
+        <span>{label}</span>
+        <span className="flex items-center gap-1">
+          <IconButton icon={Minus} label={`${label}: ${tx('কমান', 'decrease')}`} disabled={value <= 0} onClick={() => onBump(-step)} />
+          <NumberInput label={label} value={value} max={max} onSet={onSet} />
+          <IconButton icon={Plus} label={`${label}: ${tx('বাড়ান', 'increase')}`} disabled={value >= max} onClick={() => onBump(step)} />
+        </span>
+      </div>
+      {quick.length > 0 && (
+        <div className="mt-1 flex flex-wrap justify-end gap-2">
+          {quick.map((q) => (
+            <button key={q} type="button" aria-label={`${label}: +${num(q)}`} onClick={() => onBump(q)} className="min-h-11 min-w-14 rounded-full border border-edge px-3 text-sm hover:bg-sunken disabled:opacity-45">+{num(q)}</button>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

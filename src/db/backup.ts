@@ -1,5 +1,5 @@
 import { sanitizePreferences, type Preferences } from '../stores/preferences'
-import { db, FAST_STATES, GOAL_METRICS, PRAYERS, SALAH_STATES } from './schema'
+import { db, DEED_TYPES, FAST_STATES, GOAL_METRICS, HABIT_AREAS, HABIT_KINDS, PRAYERS, SALAH_STATES } from './schema'
 
 export const BACKUP_APP = 'ramadan-companion'
 export const SCHEMA_VERSION = 1
@@ -12,16 +12,17 @@ const bool: Check = (v) => typeof v === 'boolean'
 const date: Check = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)
 const oneOf = (list: readonly string[]): Check => (v) => list.includes(v as string)
 const opt = (check: Check): Check => (v) => v === undefined || check(v)
+const strList: Check = (v) => Array.isArray(v) && v.length <= 500 && v.every(str)
 const any: Check = (v) => v !== undefined
 
 const shapes: Record<string, Record<string, Check>> = {
   fasting: { date, status: oneOf(FAST_STATES) },
   salah: { date, ...Object.fromEntries(PRAYERS.map((p) => [p, opt(oneOf(SALAH_STATES))])), taraweeh: opt(num), tahajjud: opt(bool) },
-  quranLog: { date, pages: num },
-  dailyWorship: { date, morning: opt(bool), evening: opt(bool), istighfar: opt(num), durood: opt(num) },
-  goodDeeds: { id: str, date, text: str },
-  habits: { id: str, title: str },
-  habitLog: { habitId: str, date },
+  quranLog: { date, pages: num, juz: opt(num), minutes: opt(num), listenMinutes: opt(num) },
+  dailyWorship: { date, morning: opt(bool), evening: opt(bool), istighfar: opt(num), durood: opt(num), duaIds: opt(strList) },
+  goodDeeds: { id: str, date, text: str, type: opt(oneOf(DEED_TYPES)) },
+  habits: { id: str, title: str, kind: opt(oneOf(HABIT_KINDS)), target: opt(num), area: opt(oneOf(HABIT_AREAS)) },
+  habitLog: { habitId: str, date, value: opt(num) },
   goals: { id: str, title: str, metric: oneOf(GOAL_METRICS), target: num, manual: num },
   journal: { date, text: str },
   plans: { date, text: str },

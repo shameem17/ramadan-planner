@@ -1,19 +1,20 @@
-import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { Bar as BarShape, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Button, buttonClass, cx, EmptyState, Loading, Note, Section } from '../../components/ui/primitives'
 import { Segmented } from '../../components/ui/Segmented'
-import { db, PRAYERS, type SalahState } from '../../db/schema'
+import { PRAYERS, type SalahState } from '../../db/schema'
+import { useAllRecords } from '../../db/useAllRecords'
 import { summarise } from '../../db/stats'
 import { useI18n } from '../../i18n'
-import { addDays, ramadanDates, ramadanStatus, toDateKey, fromDateKey } from '../../lib/date'
+import { addDays, ramadanSeason, ramadanStatus, toDateKey, fromDateKey } from '../../lib/date'
 import { useToday } from '../../lib/useToday'
 import { TIME_NAMES } from '../../services/prayer'
 import { usePreferences } from '../../stores/preferences'
 import { GoalList } from '../planner/GoalList'
 import { STATE_NAMES } from '../tracker/PrayerRows'
+import { CategoryProgress } from './CategoryProgress'
 import { sampleRecords } from './sample'
 
 // Jamaah is solid, on-time is mid, qada is outlined: readable without colour.
@@ -24,30 +25,21 @@ export default function ProgressPage() {
   const today = useToday()
   const offset = usePreferences((s) => s.hijriOffset)
   const inRamadan = ramadanStatus(today, offset).inRamadan
-  const [range, setRange] = useState<'7' | '30' | 'ramadan'>(inRamadan ? 'ramadan' : '30')
+  const [range, setRange] = useState<'7' | '30' | 'ramadan' | 'previous'>(inRamadan ? 'ramadan' : '30')
   const [sample, setSample] = useState(false)
-  const records = useLiveQuery(async () => ({
-    fasting: await db.fasting.toArray(), salah: await db.salah.toArray(), quranLog: await db.quranLog.toArray(),
-    dailyWorship: await db.dailyWorship.toArray(), goodDeeds: await db.goodDeeds.toArray(),
-  }), [])
+  const records = useAllRecords()
   const todayKey = toDateKey(today)
-  const dates = range === 'ramadan'
-    ? ramadanDates(today, offset).map(toDateKey).filter((d) => d <= todayKey)
+  const season = range === 'ramadan' || range === 'previous' ? ramadanSeason(today, offset, range === 'previous' ? 1 : 0) : null
+  const dates = season
+    ? season.days.slice(0, season.length).map(toDateKey).filter((d) => d <= todayKey)
     : Array.from({ length: Number(range) }, (_, i) => toDateKey(addDays(today, i + 1 - Number(range))))
-  const options = [{ value: '7' as const, label: tx('৭ দিন', '7 days') }, { value: '30' as const, label: tx('৩০ দিন', '30 days') }, ...(inRamadan ? [{ value: 'ramadan' as const, label: tx('এই রমজান', 'This Ramadan') }] : [])]
+  const options = [{ value: '7' as const, label: tx('৭ দিন', '7 days') }, { value: '30' as const, label: tx('৩০ দিন', '30 days') }, ...(inRamadan ? [{ value: 'ramadan' as const, label: tx('এই রমজান', 'This Ramadan') }] : []), { value: 'previous' as const, label: tx('গত রমজান', 'Last Ramadan') }]
   const header = <PageHeader title={tx('অগ্রগতি', 'Progress')} sub={tx('নিজের সাথে নিজের হিসাব, শুধু আপনার জন্য', 'A private reflection, only for you')} actions={<Segmented legend={tx('সময়কাল', 'Period')} hideLegend value={range} onChange={setRange} options={options} />} />
   if (!records) return <>{header}<Loading /></>
 
-  const empty = !records.salah.length && !records.fasting.length && !records.quranLog.length && !records.dailyWorship.length && !records.goodDeeds.length
-  const s = summarise(sample ? sampleRecords(dates) : records, dates)
-  const figures: Array<[string, string]> = [
-    [tx('রোজা', 'Fasts'), `${num(s.fasted)} / ${num(dates.length)}`],
-    [tx('নামাজ আদায়', 'Prayers'), `${num(Math.round((s.prayed / (dates.length * 5)) * 100))}%`],
-    [tx('জামাতে', 'In jamaah'), num(s.jamaah)],
-    [tx('কুরআনের পৃষ্ঠা', 'Quran pages'), num(s.pages)],
-    [tx('ভালো কাজ', 'Good deeds'), num(s.deeds)],
-    [tx('টানা পূর্ণ দিন', 'Full-day streak'), num(s.streak)],
-  ]
+  const empty = !records.salah.length && !records.fasting.length && !records.quranLog.length && !records.dailyWorship.length && !records.goodDeeds.length && !records.habitLog.length && !records.journal.length
+  const shown = sample ? { ...sampleRecords(dates), habits: [], habitLog: [], journal: [] } : records
+  const s = summarise(shown, dates)
   const short = (key: string) => fmt(fromDateKey(key)!, { day: 'numeric', month: 'short' })
 
   return (
@@ -62,11 +54,7 @@ export default function ProgressPage() {
           {sample && (
             <Note><strong>{tx('নমুনা তথ্য।', 'Sample data.')}</strong> {tx('নিচের সংখ্যাগুলো কাল্পনিক, আপনার নয়, এবং সংরক্ষণ করা হয় না।', 'These figures are invented, not yours, and are not saved.')} <button type="button" className="min-h-11 font-semibold underline" onClick={() => setSample(false)}>{tx('নমুনা বন্ধ করুন', 'Close sample')}</button></Note>
           )}
-          <dl className="grid grid-cols-2 border-t border-line sm:grid-cols-3 lg:grid-cols-6">
-            {figures.map(([label, value]) => (
-              <div key={label} className="border-b border-line py-4"><dt className="text-sm text-muted">{label}</dt><dd className="font-display text-3xl">{value}</dd></div>
-            ))}
-          </dl>
+          <CategoryProgress records={shown} dates={dates} />
           <Section title={tx('নামাজের নকশা', 'Prayer pattern')}>
             <div className="relative overflow-x-auto pb-2" tabIndex={0} role="region" aria-label={tx('দিনভিত্তিক নামাজের ছক', 'Prayer grid by day')}>
               <table className="border-separate border-spacing-1">

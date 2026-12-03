@@ -1,12 +1,23 @@
 # Project status — 2026-12-03
 
+## Ramadan Planner and Daily Tracker (branch feat/ramadan-tracker, pushed, not yet merged)
+- 30-day calendar for this/next and the previous Ramadan; day strip; monthly progress in four separate categories.
+- Records: fasting, five salah, taraweeh, tahajjud, Quran pages/Juz/minutes/listening, adhkar, istighfar, durood,
+  duas, sadaqah and deeds, custom habits (yes/no or count; voluntary or personal), goals, notes, journal.
+- Future days: notes, plans and habit setup only; records are locked.
+- Verified: typecheck, 24 unit tests, production build, 60 Chromium checks (reload, full browser restart,
+  320px at largest text, axe on 4 tracker/planner/progress routes, both themes and languages).
+- Known limit: a reload within milliseconds of the last keystroke can lose the last typed text
+  (reloads 100 ms or later kept it).
+- New optional fields only; no database version change; old backups still restore.
+
 ## Done and verified (Chromium, production build)
 - Design system (tokens, light/dark, reusable components), sidebar and bottom navigation.
 - Screens: Home, Planner, Daily Tracker, Quran list and reader, Hadith, Duas, Prayer Times, Progress, Settings.
 - IndexedDB (Dexie) storage, bookmarks, goals, journal, habits.
 - JSON backup, validated restore, full deletion.
 - Offline-bundled content: surahs 1, 67, 93–114; Bukhari chapter 30; 18 duas.
-- Typecheck, 17 unit tests, production build, 51 browser interaction checks, axe audit (11 routes, both themes),
+- Typecheck, 17 unit tests, production build, 51 browser (first release) interaction checks, axe audit (11 routes, both themes),
   no horizontal overflow at 320px with largest text.
 
 ## Written but NOT verified live
