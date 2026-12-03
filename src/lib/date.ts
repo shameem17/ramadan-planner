@@ -61,6 +61,23 @@ export function ramadanDates(today: Date, offset = 0): Date[] {
   return days
 }
 
+export interface RamadanSeason {
+  year: number
+  /** Always 30 civil dates: the calendar month may end after 29, depending on the moon. */
+  days: Date[]
+  /** Days the Umm al-Qura calendar gives this Ramadan (29 or 30). */
+  length: number
+}
+
+/** `back` 0 is the current or next Ramadan, 1 the one before it. */
+export function ramadanSeason(today: Date, offset = 0, back: 0 | 1 = 0): RamadanSeason {
+  let days = ramadanDates(today, offset)
+  // A lunar year is 354-355 days, so 360 days earlier is always just before the previous Ramadan.
+  if (back) days = ramadanDates(addDays(days[0]!, -360), offset)
+  const first = days[0]!
+  return { year: toHijri(first, offset).year, days: Array.from({ length: 30 }, (_, i) => addDays(first, i)), length: days.length }
+}
+
 /** Parses YYYY-MM-DD as a local date; null for anything that is not a real date. */
 export function fromDateKey(key: string): Date | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key)

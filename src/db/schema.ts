@@ -11,11 +11,19 @@ export type GoalMetric = (typeof GOAL_METRICS)[number]
 
 export interface FastingRecord { date: string; status: FastState; updatedAt: number }
 export type SalahRecord = { date: string; updatedAt: number; taraweeh?: number; tahajjud?: boolean } & Partial<Record<Prayer, SalahState>>
-export interface QuranLog { date: string; pages: number; updatedAt: number }
-export interface DailyWorship { date: string; morning?: boolean; evening?: boolean; istighfar?: number; durood?: number; updatedAt: number }
-export interface GoodDeed { id: string; date: string; text: string; updatedAt: number }
-export interface Habit { id: string; title: string; updatedAt: number }
-export interface HabitLog { habitId: string; date: string; updatedAt: number }
+export const DEED_TYPES = ['sadaqah', 'deed'] as const
+export type DeedType = (typeof DEED_TYPES)[number]
+export const HABIT_KINDS = ['check', 'count'] as const
+export type HabitKind = (typeof HABIT_KINDS)[number]
+export const HABIT_AREAS = ['personal', 'worship'] as const
+export type HabitArea = (typeof HABIT_AREAS)[number]
+
+export interface QuranLog { date: string; pages: number; juz?: number; minutes?: number; listenMinutes?: number; updatedAt: number }
+export interface DailyWorship { date: string; morning?: boolean; evening?: boolean; istighfar?: number; durood?: number; duaIds?: string[]; updatedAt: number }
+export interface GoodDeed { id: string; date: string; text: string; type?: DeedType; updatedAt: number }
+/** Missing kind means 'check', missing area means 'personal' (records made before these fields existed). */
+export interface Habit { id: string; title: string; kind?: HabitKind; target?: number; area?: HabitArea; updatedAt: number }
+export interface HabitLog { habitId: string; date: string; value?: number; updatedAt: number }
 export interface Goal { id: string; title: string; metric: GoalMetric; target: number; manual: number; updatedAt: number }
 export interface JournalEntry { date: string; text: string; updatedAt: number }
 export interface DayPlan { date: string; text: string; updatedAt: number }
