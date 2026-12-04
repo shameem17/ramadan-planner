@@ -1,12 +1,30 @@
 import Dexie, { type EntityTable } from 'dexie'
 
 /** Disposable cache of public content, kept apart from personal data. */
-const cache = new Dexie('ramadan-content') as Dexie & { items: EntityTable<{ key: string; value: unknown }, 'key'> }
+export const cache = new Dexie('ramadan-content') as Dexie & { items: EntityTable<{ key: string; value: unknown }, 'key'> }
 cache.version(1).stores({ items: '&key' })
 
+/** One retry for network failures and server errors; other statuses fail at once. */
 export async function fetchJson(url: string): Promise<unknown> {
+  try {
+    return await request(url)
+  } catch (error) {
+    if (error instanceof HttpError && error.status < 500) throw error
+    return request(url)
+  }
+}
+
+class HttpError extends Error {
+  readonly status: number
+  constructor(status: number) {
+    super(`HTTP ${status}`)
+    this.status = status
+  }
+}
+
+async function request(url: string): Promise<unknown> {
   const res = await fetch(url, { signal: AbortSignal.timeout(10_000), credentials: 'omit', referrerPolicy: 'no-referrer' })
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  if (!res.ok) throw new HttpError(res.status)
   return res.json()
 }
 

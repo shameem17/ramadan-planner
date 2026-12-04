@@ -27,7 +27,7 @@ export interface HabitLog { habitId: string; date: string; value?: number; updat
 export interface Goal { id: string; title: string; metric: GoalMetric; target: number; manual: number; updatedAt: number }
 export interface JournalEntry { date: string; text: string; updatedAt: number }
 export interface DayPlan { date: string; text: string; updatedAt: number }
-export interface Bookmark { id: string; type: 'ayah' | 'hadith' | 'dua'; ref: string; updatedAt: number }
+export interface Bookmark { id: string; type: 'ayah' | 'hadith' | 'dua' | 'favorite'; ref: string; updatedAt: number }
 export interface Meta { key: string; value: unknown; updatedAt: number }
 
 export type PersonalDb = Dexie & {

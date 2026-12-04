@@ -56,6 +56,7 @@
   --stack-sans: "Hind Siliguri", "Manrope Variable", system-ui, sans-serif;
   --stack-display: "Noto Serif Bengali", Georgia, serif;
   --arabic-scale: 1;
+  --translation-scale: 1;
   color-scheme: light;
 }
 :root[data-theme="dark"] {

@@ -15,6 +15,8 @@ export function AppShell() {
   const update = usePreferences((s) => s.update)
   const main = useRef<HTMLElement>(null)
   const previousPath = useRef(pathname)
+  // The reader hides the app navigation; it has its own top bar and player.
+  const reading = /^\/quran\/(\d+|juz\/)/.test(pathname)
   const inMore = moreNav.some((i) => pathname.startsWith(i.path))
 
   // Move focus to the new page for keyboard and screen-reader users, but not on first load.
@@ -29,13 +31,13 @@ export function AppShell() {
 
   return (
     <MotionConfig reducedMotion="user" transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}>
-      <div className="min-h-dvh md:grid md:grid-cols-[15.5rem_minmax(0,1fr)]">
+      <div className={cx('min-h-dvh', !reading && 'md:grid md:grid-cols-[15.5rem_minmax(0,1fr)]')}>
         {/* A button, not an anchor: "#main" would be read as a route by the hash router. */}
         <button type="button" onClick={() => main.current?.focus()} className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-40 focus:bg-surface focus:px-4 focus:py-2">
           {t.skipToContent}
         </button>
 
-        <aside aria-label={t.appName} className="night sticky top-0 hidden h-dvh flex-col overflow-y-auto py-6 md:flex">
+        <aside hidden={reading} aria-label={t.appName} className="night sticky top-0 hidden h-dvh flex-col overflow-y-auto py-6 md:[&:not([hidden])]:flex">
           <p className="px-6 font-display text-xl font-semibold">{t.appName}</p>
           <p className="px-6 text-xs text-night-muted">{tx('আপনার তথ্য আপনার ডিভাইসেই', 'Your data stays on your device')}</p>
           <nav aria-label={t.mainNav} className="mt-6 flex-1">
@@ -66,12 +68,12 @@ export function AppShell() {
 
         <div className="min-w-0">
           <OfflineNotice />
-          <main ref={main} tabIndex={-1} className="mx-auto max-w-[68rem] px-4 pb-32 pt-6 sm:px-6 md:px-10 md:pb-16 md:pt-10">
+          <main ref={main} tabIndex={-1} className={cx('mx-auto max-w-[68rem] px-4 sm:px-6 md:px-10', reading ? 'pb-48 pt-0' : 'pb-32 pt-6 md:pb-16 md:pt-10')}>
             <Outlet />
           </main>
         </div>
 
-        <nav aria-label={t.mainNav} className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
+        <nav hidden={reading} aria-label={t.mainNav} className="[&[hidden]]:!hidden fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
           {[...tabNav, moreItem].map(({ key, path, icon: Icon }) => (
             <NavLink key={key} to={path} end={path === '/'} className={({ isActive }) => cx('relative flex min-h-16 flex-col items-center justify-center text-xs', isActive || (key === 'more' && inMore) ? 'font-semibold text-ink' : 'text-muted')}>
               {({ isActive }) => (

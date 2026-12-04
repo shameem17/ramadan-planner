@@ -1,106 +1,137 @@
-import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowLeft, BookmarkCheck, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { ArrowLeft, ChevronLeft, ChevronRight, ListMusic, Play, SlidersHorizontal, Star } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { toast } from '../../components/ui/overlays'
-import { PageHeader } from '../../components/ui/PageHeader'
-import { buttonClass, cx, EmptyState, ErrorState, IconButton, Loading } from '../../components/ui/primitives'
-import { Segmented } from '../../components/ui/Segmented'
-import { TextActions, useBookmarks } from '../../components/ui/TextActions'
-import { setMeta } from '../../db/repo'
-import { db } from '../../db/schema'
+import { Button, buttonClass, EmptyState, IconButton } from '../../components/ui/primitives'
+import { useBookmarks } from '../../components/ui/TextActions'
+import { toggleBookmark } from '../../db/repo'
 import { useI18n } from '../../i18n'
-import { ayahAudio, loadSurah, surahs, type Ayah, type QuranSource } from '../../services/quran'
-import { useContent } from '../../services/useContent'
-import { TEXT_SIZES, usePreferences } from '../../stores/preferences'
+import { surahs } from '../../services/surahs'
+import { usePreferences } from '../../stores/preferences'
+import { juzOf, juzSegments, parseRef, rangeRefs, refKey } from './logic'
+import { PlayerBar } from './PlayerBar'
+import { ReaderSettings } from './ReaderSettings'
+import { SurahSegment, type ReaderState } from './SurahSegment'
+import { useKhatam, useLastRead } from './useQuranData'
+import { useReadingPosition } from './useReadingPosition'
+import { useRecitation } from './useRecitation'
 
-const SOURCES: Record<QuranSource, [string, string]> = {
-  bundled: ['অফলাইন নমুনা: quran-json 3.1.2 (আরবি পাঠ QuranEnc থেকে)', 'Offline sample set: quran-json 3.1.2 (Arabic from QuranEnc)'],
-  quranenc: ['অনুবাদ: ড. আবু বকর মুহাম্মাদ যাকারিয়া, সূত্র QuranEnc.com', 'Translation: Dr. Abu Bakr Muhammad Zakaria, via QuranEnc.com'],
-  alquran: ['অনুবাদ: মুহিউদ্দীন খান, সূত্র AlQuran Cloud', 'Translation: Muhiuddin Khan, via AlQuran Cloud'],
+function NotFound({ title }: { title: string }) {
+  const { tx } = useI18n()
+  return <EmptyState title={title} action={<Link to="/quran" className={buttonClass()}>{tx('কুরআনের তালিকা', 'Quran index')}</Link>} />
 }
 
 export function ReaderPage() {
   const { tx } = useI18n()
   const id = Number(useParams().surah)
   const [params] = useSearchParams()
-  if (!surahs[id - 1]) return <EmptyState title={tx('সূরাটি পাওয়া যায়নি', 'Surah not found')} action={<Link to="/quran" className={buttonClass()}>{tx('সূরার তালিকা', 'All surahs')}</Link>} />
-  return <Reader key={id} id={id} focus={Number(params.get('ayah')) || 0} />
+  const surah = surahs[id - 1]
+  if (!surah) return <NotFound title={tx('সূরাটি পাওয়া যায়নি', 'Surah not found')} />
+  const focus = parseRef(`${id}:${params.get('ayah')}`)
+  return <Reader key={`s${id}`} segments={[{ surah: id, from: 1, to: surah.count }]} focusKey={focus && refKey(focus)} surahId={id} />
 }
 
-function Reader({ id, focus }: { id: number; focus: number }) {
-  const { tx, num } = useI18n()
-  const surah = surahs[id - 1]!
-  const content = useContent(`surah-${id}`, () => loadSurah(id))
-  const basmalah = useContent('basmalah', () => loadSurah(1))
+export function JuzPage() {
+  const { tx } = useI18n()
+  const juz = Number(useParams().juz)
+  if (!Number.isInteger(juz) || juz < 1 || juz > 30) return <NotFound title={tx('পারাটি পাওয়া যায়নি', 'Juz not found')} />
+  return <Reader key={`j${juz}`} segments={juzSegments(juz)} focusKey={null} juz={juz} />
+}
+
+function Reader({ segments, focusKey, surahId, juz }: { segments: Array<{ surah: number; from: number; to: number }>; focusKey: string | null; surahId?: number; juz?: number }) {
+  const { tx, num, t } = useI18n()
+  const showTranslation = usePreferences((s) => s.showTranslation)
+  const player = useRecitation()
   const marks = useBookmarks('ayah')
-  const saved = new Set(marks?.map((m) => m.ref))
-  const lastRead = useLiveQuery(() => db.meta.get('lastRead'), [])?.value as { surah: number; ayah: number } | undefined
-  const { showTranslation, arabicSize, update } = usePreferences()
-  const [playing, setPlaying] = useState(0)
-  const audio = useRef<HTMLAudioElement | null>(null)
+  const favs = useBookmarks('favorite')
+  const lastRead = useLastRead()
+  const khatam = useKhatam()
+  const [settings, setSettings] = useState(false)
+  const [jumped, setJumped] = useState<string | null>(null)
+  useReadingPosition()
 
+  const surah = surahId ? surahs[surahId - 1]! : undefined
+  const title = surah ? `${tx('সূরা', 'Surah')} ${surah.bn}` : `${tx('পারা', 'Juz')} ${num(juz!)}`
+  useEffect(() => { document.title = `${title} | ${t.appName}` }, [title, t.appName])
+
+  const queue = useMemo(() => segments.flatMap((s) => rangeRefs(s.surah, s.from, s.to)), [segments.length, surahId, juz]) // eslint-disable-line
+  player.fallbackQueue.current = (id) => rangeRefs(id, 1, surahs[id - 1]!.count)
+
+  // Follow the recitation.
+  const { activeKey } = player
   useEffect(() => {
-    if (content.data && focus) document.getElementById(`ayah-${focus}`)?.scrollIntoView({ block: 'center' })
-  }, [content.data, focus])
-  useEffect(() => () => audio.current?.pause(), [])
+    if (activeKey) document.getElementById(`ayah-${activeKey.replace(':', '-')}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }, [activeKey])
 
-  const stop = () => { audio.current?.pause(); audio.current = null; setPlaying(0) }
-  const play = (n: number) => {
-    stop()
-    const player = new Audio(ayahAudio(id, n))
-    audio.current = player
-    setPlaying(n)
-    player.onended = () => (n < surah.count ? play(n + 1) : stop())
-    const fail = () => { if (audio.current === player) { stop(); toast(tx('তিলাওয়াত চালানো গেল না। ইন্টারনেট লাগবে।', 'Could not play. Audio needs internet.')) } }
-    player.onerror = fail
-    player.play().catch(fail)
-    document.getElementById(`ayah-${n}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  // Stable callback so that only the ayahs whose state changed re-render.
+  const live = useRef(player)
+  live.current = player
+  const onPlay = useCallback((s: number, a: number) => {
+    if (live.current.activeKey === `${s}:${a}` && live.current.status !== 'error') return live.current.toggle()
+    live.current.playAyahs(queue, queue.findIndex((r) => r.surah === s && r.ayah === a))
+  }, [queue])
+
+  const focus = jumped ?? focusKey
+  const state: ReaderState = {
+    showTranslation, onPlay, focusKey: focus, lastRead,
+    playingKey: activeKey,
+    isPlaying: player.status === 'playing' || player.status === 'loading',
+    bookmarks: useMemo(() => new Set(marks?.map((m) => m.ref)), [marks]),
+    favorites: useMemo(() => new Set(favs?.map((m) => m.ref)), [favs]),
+    khatamActive: !!khatam && khatam.done < 604,
   }
-  const mark = (a: Ayah) => void setMeta('lastRead', { surah: id, ayah: a.n }).then(() => toast(tx('পড়ার জায়গা সংরক্ষিত', 'Place saved')))
-  // QuranEnc ayah text excludes the basmalah; AlQuran Cloud's Uthmani edition already includes it.
-  const showBasmalah = id !== 1 && id !== 9 && content.data?.source !== 'alquran'
+  const surahFav = !!surah && state.favorites.has(String(surah.id))
+
+  const jump = (ayah: number) => {
+    const key = `${surahId}:${ayah}`
+    setJumped(key)
+    document.getElementById(`ayah-${surahId}-${ayah}`)?.scrollIntoView({ block: 'start' })
+  }
+
+  const nav = (to: string, label: string, icon: ReactNode, after?: boolean) => <Link to={to} className={buttonClass()}>{!after && icon}{label}{after && icon}</Link>
+  const previous = surahId ? surahId > 1 && nav(`/quran/${surahId - 1}`, surahs[surahId - 2]!.bn, <ChevronLeft aria-hidden size={18} />)
+    : juz! > 1 && nav(`/quran/juz/${juz! - 1}`, `${tx('পারা', 'Juz')} ${num(juz! - 1)}`, <ChevronLeft aria-hidden size={18} />)
+  const next = surahId ? surahId < 114 && nav(`/quran/${surahId + 1}`, surahs[surahId]!.bn, <ChevronRight aria-hidden size={18} />, true)
+    : juz! < 30 && nav(`/quran/juz/${juz! + 1}`, `${tx('পারা', 'Juz')} ${num(juz! + 1)}`, <ChevronRight aria-hidden size={18} />, true)
 
   return (
     <div className="mx-auto max-w-3xl">
-      <Link to="/quran" className="-mt-2 mb-3 inline-flex min-h-11 items-center gap-2 text-gold-ink"><ArrowLeft aria-hidden size={18} />{tx('সব সূরা', 'All surahs')}</Link>
-      <PageHeader title={`${tx('সূরা', 'Surah')} ${surah.bn}`} sub={tx(`সূরা নম্বর ${num(id)}, আয়াত ${num(surah.count)}টি`, `Surah ${id}, ${surah.count} ayahs`)}
-        actions={<button type="button" className={buttonClass('primary')} onClick={() => (playing ? stop() : play(focus || 1))}>{playing ? <Pause aria-hidden size={18} /> : <Play aria-hidden size={18} />}{playing ? tx('থামান', 'Pause') : tx('তিলাওয়াত শুনুন', 'Listen')}</button>} />
-      <div className="mb-6 flex flex-wrap items-end gap-5 border-y border-line py-3">
-        <Segmented legend={tx('আরবির আকার', 'Arabic size')} value={arabicSize} onChange={(arabicSize) => update({ arabicSize })} options={TEXT_SIZES.map((v, i) => ({ value: v, label: ['ক', 'ক+', 'ক++'][i]! }))} />
-        <Segmented legend={tx('অনুবাদ', 'Translation')} value={showTranslation ? 1 : 0} onChange={(v) => update({ showTranslation: v === 1 })} options={[{ value: 1, label: tx('দেখান', 'Show') }, { value: 0, label: tx('লুকান', 'Hide') }]} />
+      <header className="sticky top-0 z-10 -mx-4 mb-4 flex items-center gap-1 border-b border-line bg-bg px-2 py-1 sm:mx-0 sm:px-0">
+        <Link to={juz ? '/quran?t=juz' : '/quran'} aria-label={tx('কুরআনের তালিকায় ফিরুন', 'Back to Quran index')} className="grid size-11 shrink-0 place-items-center rounded-full text-muted hover:bg-sunken"><ArrowLeft aria-hidden size={20} /></Link>
+        <h1 className="min-w-0 flex-1 truncate text-lg">{title}</h1>
+        {surah && (
+          <select className="field !w-24 shrink-0" aria-label={tx('আয়াতে যান', 'Go to ayah')} value="" onChange={(e) => jump(Number(e.target.value))}>
+            <option value="" disabled>{tx('আয়াত', 'Ayah')}</option>
+            {Array.from({ length: surah.count }, (_, i) => <option key={i} value={i + 1}>{num(i + 1)}</option>)}
+          </select>
+        )}
+        {surah && <IconButton icon={Star} active={surahFav} label={tx('প্রিয় সূরা', 'Favorite surah')} onClick={() => void toggleBookmark('favorite', String(surah.id)).then((on) => toast(on ? tx('প্রিয় তালিকায় যোগ হয়েছে', 'Added to favorites') : tx('প্রিয় তালিকা থেকে সরানো হয়েছে', 'Removed from favorites')))} />}
+        <IconButton icon={SlidersHorizontal} label={tx('পড়ার সেটিংস', 'Reading settings')} onClick={() => setSettings(true)} />
+      </header>
+
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted">
+          {surah ? `${num(surah.count)} ${tx('আয়াত', 'ayahs')}, ${surah.meccan ? tx('মাক্কি', 'Meccan') : tx('মাদানি', 'Medinan')}, ${tx('পারা', 'juz')} ${num(juzOf({ surah: surah.id, ayah: 1 }))}`
+            : `${num(queue.length)} ${tx('আয়াত', 'ayahs')}`}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {surah && <Button variant="primary" onClick={() => player.playSurah(surah.id)}><Play aria-hidden size={18} />{tx('পুরো সূরা শুনুন', 'Play full surah')}</Button>}
+          <Button variant={surah ? 'outline' : 'primary'} onClick={() => player.playAyahs(queue)}><ListMusic aria-hidden size={18} />{tx('আয়াত ধরে শুনুন', 'Play verse by verse')}</Button>
+        </div>
       </div>
-      {content.error && <ErrorState message={tx('সূরাটি আনা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন। সূরা ১, ৬৭ ও ৯৩–১১৪ অফলাইনে পড়া যায়।', 'Could not fetch this surah. Surahs 1, 67 and 93–114 work offline.')} onRetry={content.retry} />}
-      {!content.data && !content.error && <Loading />}
-      {content.data && (
-        <>
-          {showBasmalah && basmalah.data && <p lang="ar" dir="rtl" className="quran text-center">{basmalah.data.ayahs[0]!.ar}</p>}
-          <ol>
-            {content.data.ayahs.map((a) => {
-              const ref = `${id}:${a.n}`
-              const isLast = lastRead?.surah === id && lastRead.ayah === a.n
-              return (
-                <li key={a.n} id={`ayah-${a.n}`} className={cx('border-b border-line px-1 py-6 transition-colors sm:px-4', (playing === a.n || (!playing && focus === a.n)) && 'rounded-md bg-wash')}>
-                  <p lang="ar" dir="rtl" className="quran">{a.ar} <span className="font-arabic text-gold-ink">﴿{a.n.toLocaleString('ar-EG')}﴾</span></p>
-                  {showTranslation && <p lang="bn" className="mt-3 max-w-[68ch]"><span className="mr-2 text-gold-ink">{num(a.n)}.</span>{a.bn}</p>}
-                  <div className="mt-2 flex items-center justify-between">
-                    <TextActions type="ayah" refId={ref} saved={saved.has(ref)} label={`${tx('আয়াত', 'ayah')} ${num(a.n)}`} copyText={`${a.ar}\n\n${a.bn}\n\n(${surah.bn} ${ref})`}>
-                      <IconButton icon={playing === a.n ? Pause : Play} label={`${playing === a.n ? tx('থামান', 'Pause') : tx('শুনুন', 'Play')}: ${tx('আয়াত', 'ayah')} ${num(a.n)}`} onClick={() => (playing === a.n ? stop() : play(a.n))} />
-                      <IconButton icon={BookmarkCheck} className={isLast ? '!text-gold-ink' : undefined} aria-pressed={isLast} label={`${tx('এখানে থামলাম', 'I stopped here')}: ${num(a.n)}`} onClick={() => mark(a)} />
-                    </TextActions>
-                    {isLast && <span className="text-sm text-gold-ink">{tx('এখানে থেমেছিলেন', 'Your place')}</span>}
-                  </div>
-                </li>
-              )
-            })}
-          </ol>
-          <p className="mt-4 text-sm text-muted">{tx(...SOURCES[content.data.source])}. {tx('তিলাওয়াত: মিশারি আল-আফাসি (Islamic Network)।', 'Recitation: Mishary Alafasy (Islamic Network).')}</p>
-        </>
-      )}
-      <nav aria-label={tx('পাশের সূরা', 'Adjacent surahs')} className="mt-6 flex justify-between gap-3">
-        {id > 1 ? <Link to={`/quran/${id - 1}`} className={buttonClass()}><ChevronLeft aria-hidden size={18} />{surahs[id - 2]!.bn}</Link> : <span />}
-        {id < 114 && <Link to={`/quran/${id + 1}`} className={buttonClass()}>{surahs[id]!.bn}<ChevronRight aria-hidden size={18} /></Link>}
+
+      {segments.map((s, i) => (
+        <SurahSegment key={s.surah} id={s.surah} from={s.from} to={s.to} heading={!!juz} state={state}
+          eager={i === 0 || !!activeKey?.startsWith(`${s.surah}:`)} />
+      ))}
+
+      <nav aria-label={tx('আগের ও পরের অংশ', 'Previous and next')} className="mt-6 flex justify-between gap-3">
+        {previous || <span />}
+        {next || <span />}
       </nav>
+
+      <PlayerBar player={player} />
+      <ReaderSettings open={settings} onClose={() => setSettings(false)} />
     </div>
   )
 }

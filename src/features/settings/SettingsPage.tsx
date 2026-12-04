@@ -9,9 +9,9 @@ import { countRecords, createBackup, deleteAllData, parseBackup, restoreBackup, 
 import { useI18n } from '../../i18n'
 import { MAX_HIJRI_OFFSET, MIN_HIJRI_OFFSET, toDateKey } from '../../lib/date'
 import { clearContentCache } from '../../services/content'
-import { loadSurah } from '../../services/quran'
+import { loadBasmalah } from '../../services/quran'
 import { useContent } from '../../services/useContent'
-import { defaultPreferences, LANGUAGES, TEXT_SIZES, THEMES, usePreferences } from '../../stores/preferences'
+import { defaultPreferences, LANGUAGES, TEXT_SIZES, THEMES, usePreferences, READER_SIZES } from '../../stores/preferences'
 import { useDateSummary } from '../home/useDateSummary'
 
 const offsets = Array.from({ length: MAX_HIJRI_OFFSET - MIN_HIJRI_OFFSET + 1 }, (_, i) => MIN_HIJRI_OFFSET + i)
@@ -21,13 +21,15 @@ export function SettingsPage() {
   const prefs = usePreferences()
   const { language, theme, textSize, arabicSize, hijriOffset, update } = prefs
   const date = useDateSummary()
-  const preview = useContent('basmalah', () => loadSurah(1))
+  const preview = useContent('basmalah', loadBasmalah)
   const file = useRef<HTMLInputElement>(null)
   const [incoming, setIncoming] = useState<Backup | null>(null)
   const [deleting, setDeleting] = useState(false)
   const [typed, setTyped] = useState('')
   const sizeNames = { normal: tx('স্বাভাবিক', 'Normal'), large: tx('বড়', 'Large'), larger: tx('আরও বড়', 'Larger') }
   const sizes = TEXT_SIZES.map((value) => ({ value, label: sizeNames[value] }))
+  const readerNames = { ...sizeNames, small: tx('ছোট', 'Small'), huge: tx('সবচেয়ে বড়', 'Largest') }
+  const readerSizes = READER_SIZES.map((value) => ({ value, label: readerNames[value] }))
   const themeNames = { system: tx('ডিভাইস অনুযায়ী', 'System'), light: tx('হালকা', 'Light'), dark: tx('গাঢ়', 'Dark') }
   const word = tx('মুছুন', 'DELETE')
 
@@ -74,8 +76,8 @@ export function SettingsPage() {
             <Segmented legend={tx('ভাষা', 'Language')} value={language} options={LANGUAGES.map((value) => ({ value, label: value === 'bn' ? 'বাংলা' : 'English' }))} onChange={(language) => update({ language })} />
             <Segmented legend={tx('থিম', 'Theme')} value={theme} options={THEMES.map((value) => ({ value, label: themeNames[value] }))} onChange={(theme) => update({ theme })} />
             <Segmented legend={tx('লেখার আকার', 'Text size')} value={textSize} options={sizes} onChange={(textSize) => update({ textSize })} />
-            <Segmented legend={tx('আরবি লেখার আকার', 'Arabic size')} value={arabicSize} options={sizes} onChange={(arabicSize) => update({ arabicSize })} />
-            {preview.data && <p lang="ar" dir="rtl" className="quran text-center">{preview.data.ayahs[0]!.ar}</p>}
+            <Segmented legend={tx('আরবি লেখার আকার', 'Arabic size')} value={arabicSize} options={readerSizes} onChange={(arabicSize) => update({ arabicSize })} />
+            {preview.data && <p lang="ar" dir="rtl" className="quran text-center">{preview.data}</p>}
           </div>
         </Section>
         <Section title={tx('ক্যালেন্ডার ও নামাজ', 'Calendar and prayer')}>

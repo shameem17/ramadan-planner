@@ -10,7 +10,8 @@ import { MorePage } from '../features/more/MorePage'
 import { PlannerPage } from '../features/planner/PlannerPage'
 import { PrayerPage } from '../features/prayer/PrayerPage'
 import { QuranPage } from '../features/quran/QuranPage'
-import { ReaderPage } from '../features/quran/ReaderPage'
+import { KhatamPage } from '../features/quran/KhatamPage'
+import { JuzPage, ReaderPage } from '../features/quran/ReaderPage'
 import { SettingsPage } from '../features/settings/SettingsPage'
 import { TrackerPage } from '../features/tracker/TrackerPage'
 import { useI18n } from '../i18n'
@@ -37,6 +38,8 @@ const router = createHashRouter([
       { path: '/planner', element: <PlannerPage /> },
       { path: '/tracker/:date?', element: <TrackerPage /> },
       { path: '/quran', element: <QuranPage /> },
+      { path: '/quran/khatam', element: <KhatamPage /> },
+      { path: '/quran/juz/:juz', element: <JuzPage /> },
       { path: '/quran/:surah', element: <ReaderPage /> },
       { path: '/hadith', element: <HadithPage /> },
       { path: '/hadith/:book', element: <HadithBookPage /> },
