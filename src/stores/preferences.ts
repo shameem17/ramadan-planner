@@ -1,10 +1,16 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { RECITER_IDS, type ReciterId } from '../services/audio'
 import { MAX_HIJRI_OFFSET, MIN_HIJRI_OFFSET } from '../lib/date'
 
 export const LANGUAGES = ['bn', 'en'] as const
 export const THEMES = ['system', 'light', 'dark'] as const
 export const TEXT_SIZES = ['normal', 'large', 'larger'] as const
+
+export const READER_SIZES = ['small', 'normal', 'large', 'larger', 'huge'] as const
+export const SPEEDS = [0.75, 1, 1.25, 1.5] as const
+/** Plays per ayah; 0 repeats until stopped. */
+export const REPEATS = [1, 2, 3, 5, 0] as const
 
 export const CALC_METHODS = ['Karachi', 'MuslimWorldLeague', 'UmmAlQura', 'Egyptian', 'Dubai', 'Singapore', 'NorthAmerica'] as const
 export const MADHABS = ['hanafi', 'shafi'] as const
@@ -15,11 +21,19 @@ export type Language = (typeof LANGUAGES)[number]
 export type Theme = (typeof THEMES)[number]
 export type TextSize = (typeof TEXT_SIZES)[number]
 
+export type ReaderSize = (typeof READER_SIZES)[number]
+export type Speed = (typeof SPEEDS)[number]
+export type Repeat = (typeof REPEATS)[number]
+
 export interface Preferences {
   language: Language
   theme: Theme
   textSize: TextSize
-  arabicSize: TextSize
+  arabicSize: ReaderSize
+  translationSize: ReaderSize
+  reciter: ReciterId
+  speed: Speed
+  repeat: Repeat
   hijriOffset: number
   calcMethod: CalcMethod
   madhab: Madhab
@@ -31,13 +45,17 @@ export const defaultPreferences: Preferences = {
   theme: 'system',
   textSize: 'normal',
   arabicSize: 'normal',
+  translationSize: 'normal',
+  reciter: 'ar.alafasy',
+  speed: 1,
+  repeat: 1,
   hijriOffset: 0,
   calcMethod: 'Karachi',
   madhab: 'hanafi',
   showTranslation: true,
 }
 
-const oneOf = <T extends string>(options: readonly T[], value: unknown, fallback: T): T =>
+const oneOf = <T extends string | number>(options: readonly T[], value: unknown, fallback: T): T =>
   options.includes(value as T) ? (value as T) : fallback
 
 /** Stored data is untrusted: it may be hand-edited or from an older version. */
@@ -49,7 +67,11 @@ export function sanitizePreferences(input: unknown): Preferences {
     language: oneOf(LANGUAGES, raw.language, d.language),
     theme: oneOf(THEMES, raw.theme, d.theme),
     textSize: oneOf(TEXT_SIZES, raw.textSize, d.textSize),
-    arabicSize: oneOf(TEXT_SIZES, raw.arabicSize, d.arabicSize),
+    arabicSize: oneOf(READER_SIZES, raw.arabicSize, d.arabicSize),
+    translationSize: oneOf(READER_SIZES, raw.translationSize, d.translationSize),
+    reciter: oneOf(RECITER_IDS, raw.reciter, d.reciter),
+    speed: oneOf<Speed>(SPEEDS, raw.speed, d.speed),
+    repeat: oneOf<Repeat>(REPEATS, raw.repeat, d.repeat),
     calcMethod: oneOf(CALC_METHODS, raw.calcMethod, d.calcMethod),
     madhab: oneOf(MADHABS, raw.madhab, d.madhab),
     showTranslation: typeof raw.showTranslation === 'boolean' ? raw.showTranslation : d.showTranslation,

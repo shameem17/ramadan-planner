@@ -26,7 +26,7 @@ const shapes: Record<string, Record<string, Check>> = {
   goals: { id: str, title: str, metric: oneOf(GOAL_METRICS), target: num, manual: num },
   journal: { date, text: str },
   plans: { date, text: str },
-  bookmarks: { id: str, type: oneOf(['ayah', 'hadith', 'dua']), ref: str },
+  bookmarks: { id: str, type: oneOf(['ayah', 'hadith', 'dua', 'favorite']), ref: str },
   meta: { key: str, value: any },
 }
 

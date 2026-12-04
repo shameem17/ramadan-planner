@@ -51,3 +51,22 @@ Reciter bitrates differ; read them from the CDN's info files, do not assume 128.
 ## Fallback rules
 Timeout 10 s, one retry, then fallback source (labelled), then cached copy, then an error with retry.
 Responses are shape-checked; a malformed response is never cached.
+
+## Update 2026-12-04: Quran reading module
+
+**Still not tested live:** QuranEnc, AlQuran Cloud and the audio CDN were unreachable from the build environment.
+Browser checks simulated them. Run `npm run verify:apis`, then try each reciter.
+
+- Source order: current cached QuranEnc copy, QuranEnc, any cached copy, AlQuran Cloud, bundled surah.
+  QuranEnc footnotes are shown. Its translation version is displayed and a change refreshes the cache.
+  QuranEnc terms above are as recorded on 2026-12-02; the API terms page was not re-confirmed on 12-04.
+- AlQuran Cloud terms page (re-read 12-04): keep text intact; name the translator; recitations remain the reciters'
+  copyright, personal and educational use; it asks clients to cache audio (we rely on the browser cache only).
+- Islamic Network maintainer (community forum): no explicit licence is granted for recordings. Ask before any commercial use.
+- **Reciter bitrates** (Alafasy, Husary, Minshawi 128; Abdul Basit Murattal 64) come from a third party's
+  published HEAD results and the CDN page, not from our own test. Full-surah files per reciter are unverified;
+  the player falls back to ayah-by-ayah.
+- **Bengali transliteration: not available.** The `ben-*-la` / `-lad` editions in fawazahmed0/quran-api are
+  romanised Bengali *translations*, not pronunciation of the Arabic. No other verified dataset was found.
+- Juz and page starts: `src/content/quranIndex.json`, from fawazahmed0/quran-api `info.json` (Unlicense),
+  built by `scripts/build-quran-index.mjs`. Juz starts are checked in tests; page starts only at sample points.

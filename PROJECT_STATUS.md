@@ -1,6 +1,15 @@
-# Project status — 2026-12-03
+# Project status — 2026-12-04
 
-## Ramadan Planner and Daily Tracker (branch feat/ramadan-tracker, pushed, not yet merged)
+## Quran reading module (branch feat/quran-reader, 2026-12-04, pushed, not yet merged)
+- Surah and juz navigation, RTL reader with Bengali translation, ayah and full-surah audio, 4 reciters,
+  repeat, speed, bookmarks, favorites, automatic last-read, font sizes, khatam planner.
+- Verified: typecheck, 38 unit tests, production build, 39 Chromium checks with **simulated** content and audio
+  services (incl. 320px large text and axe in both themes).
+- Not verified: live APIs and audio, real phones, Safari (audio autoplay between ayahs), screen readers.
+- Not included: Bengali transliteration (no verified source), offline audio, verse highlighting during full-surah audio.
+- Main JS chunk is now about 244 kB gzipped.
+
+## Ramadan Planner and Daily Tracker (merged into main)
 - 30-day calendar for this/next and the previous Ramadan; day strip; monthly progress in four separate categories.
 - Records: fasting, five salah, taraweeh, tahajjud, Quran pages/Juz/minutes/listening, adhkar, istighfar, durood,
   duas, sadaqah and deeds, custom habits (yes/no or count; voluntary or personal), goals, notes, journal.
@@ -28,9 +37,9 @@
 
 ## Not done
 - PWA / service worker: the app does not reload offline and is not installable.
-- Quran juz navigation, full-surah audio, khatam planner; hadith search across chapters; qibla live compass; PDF export.
+- hadith search across chapters; qibla live compass; PDF export.
 - Hijri date changes at midnight, not Maghrib.
-- Not tested: real phones, Safari, Firefox, screen readers, deployment. Main JS chunk is 225 kB gzipped.
+- Not tested: real phones, Safari, Firefox, screen readers, deployment. Main JS chunk is 244 kB gzipped.
 
 ## Before public release
 1. Scholar review of the dua selection, Bengali surah names and Bengali chapter titles (all editorial).

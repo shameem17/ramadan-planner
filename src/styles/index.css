@@ -13,6 +13,7 @@
   .arabic { font-family: var(--font-arabic); font-size: calc(1.65rem * var(--arabic-scale)); line-height: 2.2; }
   .arabic-long { font-size: calc(1.4rem * var(--arabic-scale)); line-height: 2.15; }
   .quran { font-family: var(--font-quran); font-size: calc(2rem * var(--arabic-scale)); line-height: 2.5; }
+  .translation { font-size: calc(1.0625rem * var(--translation-scale)); line-height: 1.85; }
   .field { min-height: 2.75rem; width: 100%; border: 1px solid var(--edge); border-radius: var(--radius-sm); background: var(--surface); padding: 0.5rem 0.75rem; }
   /* Eight-point-star lattice: night surfaces only. */
   .night {

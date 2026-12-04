@@ -79,3 +79,11 @@ Every content hook exposes loading, empty, error (with retry), offline and succe
 Routes added: `/tracker/:date?` (daily records) separate from `/planner` (Ramadan plans and goals). A `plans` table was added.
 Screen copy is written beside each screen as `tx(bangla, english)`; `i18n/` keeps shell vocabulary only.
 Location is stored in `meta`; calculation method and madhab in preferences.
+
+## Update 2026-12-04: Quran module
+Routes: `/quran` (`?t=juz|saved`), `/quran/:surah?ayah=`, `/quran/juz/:juz`, `/quran/khatam`.
+Reader routes hide the app navigation. Logic is in `features/quran/logic.ts`; playback in `useRecitation.ts`.
+`meta.lastRead` is saved automatically after about two seconds at the reading line.
+`meta.khatam` is `{ start, days, done, day: { date, from } }`, counted in pages and separate from tracker logs.
+Favorites are bookmarks of type `favorite` (`"2"` or `"2:255"`). No database version change.
+A backup containing favorites cannot be restored by an older build.
