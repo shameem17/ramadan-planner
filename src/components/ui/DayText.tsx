@@ -20,6 +20,7 @@ export function DayText({ table, date, label, placeholder }: { table: 'journal' 
     <label className="block">
       <span className="sr-only">{label}</span>
       <textarea
+        autoComplete="off"
         className="field min-h-28 resize-y"
         placeholder={placeholder}
         maxLength={5000}

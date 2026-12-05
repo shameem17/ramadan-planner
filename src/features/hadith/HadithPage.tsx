@@ -1,3 +1,4 @@
+import { useLiveQuery } from 'dexie-react-hooks'
 import { Search } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
@@ -6,6 +7,7 @@ import { Button, buttonClass, EmptyState, ErrorState, Loading, Note, Section } f
 import { Segmented } from '../../components/ui/Segmented'
 import { TextActions, useBookmarks } from '../../components/ui/TextActions'
 import { useI18n } from '../../i18n'
+import { cachedKeys } from '../../services/content'
 import { BOOKS, findBook, isBundledSection, loadSection, RAMADAN_SECTIONS, sectionsOf, type BookId, type Hadith } from '../../services/hadith'
 import { useContent } from '../../services/useContent'
 import { loadIndex } from '../../services/hadeethenc'
@@ -44,7 +46,7 @@ export function HadithPage() {
         <div className="space-y-10">
         <DailyHadith />
         <Section title={tx('হাদিস বিশ্বকোষ', 'Hadith Encyclopedia')}>
-          <p className="mb-2 text-muted">{tx('HadeethEnc.com এর বাংলা অনুবাদ, মান ও ব্যাখ্যাসহ। অফলাইন ফাইল অ্যাপের সঙ্গেই আছে।', 'HadeethEnc.com Bengali translation with grades and explanations, shipped with the app.')}</p>
+          <p className="mb-2 text-muted">{tx('HadeethEnc.com এর বাংলা অনুবাদ, মান ও ব্যাখ্যাসহ। পুরোটা অফলাইনে পেতে সেটিংস থেকে সংরক্ষণ করুন।', 'HadeethEnc.com Bengali translation with grades and explanations. To have all of it offline, save it from Settings.')}</p>
           <Link to="/hadith/enc" className={buttonClass('primary')}>{tx('বিষয় অনুযায়ী দেখুন', 'Browse chapters')}</Link>
         </Section>
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
@@ -75,6 +77,7 @@ export function HadithPage() {
 
 export function HadithBookPage() {
   const { tx, num } = useI18n()
+  const saved = useLiveQuery(() => cachedKeys(), []) ?? []
   const book = findBook(useParams().book)
   if (!book) return <EmptyState title={tx('গ্রন্থটি পাওয়া যায়নি', 'Collection not found')} action={<Link to="/hadith" className={buttonClass()}>{tx('হাদিসে ফিরুন', 'Back')}</Link>} />
   return (
@@ -82,7 +85,7 @@ export function HadithBookPage() {
       <Back to="/hadith" label={tx('সব গ্রন্থ', 'All collections')} />
       <PageHeader title={tx(book.bn, book.en)} sub={tx('অধ্যায়ের নাম উৎসে শুধু ইংরেজিতে আছে', 'Chapter names as given by the source')} />
       <ul className="divide-y divide-line">
-        {sectionsOf(book.id).map(([n, name]) => <Row key={n} to={`/hadith/${book.id}/${n}`} title={name} lang="en" detail={`${tx('অধ্যায়', 'Chapter')} ${num(n)}`} />)}
+        {sectionsOf(book.id).map(([n, name]) => <Row key={n} to={`/hadith/${book.id}/${n}`} title={name} lang="en" detail={`${tx('অধ্যায়', 'Chapter')} ${num(n)}${isBundledSection(book.id, n) || saved.includes(`hadith:${book.id}:${n}`) ? tx(', অফলাইনে', ', offline') : ''}`} />)}
       </ul>
     </>
   )

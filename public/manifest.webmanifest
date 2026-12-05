@@ -1,0 +1,24 @@
+{
+  "id": "./",
+  "name": "রমজান সঙ্গী",
+  "short_name": "রমজান সঙ্গী",
+  "description": "রমজানের পরিকল্পনা, আমল, কুরআন, হাদিস, দোয়া ও নামাজের সময়। আপনার রেকর্ড আপনার ডিভাইসেই থাকে।",
+  "lang": "bn",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F7F5EF",
+  "theme_color": "#102D26",
+  "categories": ["lifestyle", "books"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "আজকের আমল", "url": "./#/tracker" },
+    { "name": "কুরআন", "url": "./#/quran" },
+    { "name": "নামাজের সময়", "url": "./#/prayer" }
+  ]
+}

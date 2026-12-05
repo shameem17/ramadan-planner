@@ -17,7 +17,7 @@ export function DailyHadith() {
   const h = daily.data
   return (
     <Section title={tx('আজকের হাদিস', 'Hadith of the day')}>
-      {daily.error ? <ErrorState message={tx('আজকের হাদিস লোড করা যায়নি।', 'Could not load today’s hadith.')} onRetry={daily.retry} />
+      {daily.error ? <ErrorState message={tx('আজকের হাদিস লোড করা যায়নি। অফলাইনে পেতে সেটিংস থেকে হাদিস বিশ্বকোষ সংরক্ষণ করুন।', 'Could not load today’s hadith. To read it offline, save the hadith encyclopedia in Settings.')} onRetry={daily.retry} />
         : !h ? <Loading /> : (
           <div className="max-w-[70ch]">
             <p lang="ar" dir="rtl" className="arabic arabic-long">{h.ar}</p>

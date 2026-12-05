@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { expect, it, vi } from 'vitest'
+import { isOptionalContent } from '../../../build/pwa.ts'
 import { CATEGORIES, excerpt, loadDuas } from './data'
 
 // Serve the real bundled files from disk.
@@ -40,4 +41,20 @@ it('cuts the Laylat al-Qadr dua out of its narration', () => {
   const cut = excerpt(full, 'اللهم', 'عني')
   expect(cut.length).toBeLessThan(full.length / 2)
   expect(full).toContain(cut)
+})
+
+it('needs no on-demand file, so duas work offline from the first install', async () => {
+  const asked: string[] = []
+  vi.stubGlobal('fetch', async (url: string) => (asked.push(url), new Response(readFileSync(url.replace('./', 'public/'), 'utf8'))))
+  await loadDuas()
+  expect(asked.filter((url) => isOptionalContent(url.replace('./', '')))).toEqual([])
+})
+
+it('keeps the copied encyclopedia entries identical to the source files', () => {
+  const read = (path: string) => JSON.parse(readFileSync(`public/content/${path}`, 'utf8'))
+  const items = read('hadeethenc/index.json').items as Array<[number, string, string, number[], number]>
+  for (const entry of read('duas-enc.json') as Array<{ id: number }>) {
+    const chunk = items.find((i) => i[0] === entry.id)![4]
+    expect(entry).toEqual((read(`hadeethenc/${chunk}.json`) as Array<{ id: number }>).find((h) => h.id === entry.id))
+  }
 })

@@ -14,6 +14,8 @@ export interface EncIndex { version: string; updated: string; info: string; cate
 type RawIndex = Omit<EncIndex, 'categories' | 'items'> & { categories: Array<[number, string, number]>; items: Array<[number, string, string, number[], number, number]> }
 
 const memo = new Map<string, Promise<unknown>>()
+/** Forget parsed files, so the next read goes through the service worker again. */
+export const forgetLoaded = () => memo.clear()
 function once<T>(path: string, parse: (raw: unknown) => T): Promise<T> {
   let hit = memo.get(path) as Promise<T> | undefined
   if (!hit) {

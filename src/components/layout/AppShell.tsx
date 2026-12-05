@@ -1,5 +1,5 @@
 import { motion, MotionConfig } from 'framer-motion'
-import { Moon, Sun } from 'lucide-react'
+import { Moon, ShieldCheck, Sun } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import { moreItem, moreNav, sidebarGroups, tabNav } from '../../app/navigation'
@@ -7,6 +7,7 @@ import { useI18n } from '../../i18n'
 import { usePreferences } from '../../stores/preferences'
 import { cx } from '../ui/primitives'
 import { Toaster } from '../ui/overlays'
+import { AppNotices } from './AppNotices'
 import { OfflineNotice } from './OfflineNotice'
 
 export function AppShell() {
@@ -59,6 +60,10 @@ export function AppShell() {
               </ul>
             ))}
           </nav>
+          <NavLink to="/privacy" className="mx-3 flex min-h-11 items-center gap-3 rounded-md px-3 text-night-muted hover:text-on-night">
+            <ShieldCheck aria-hidden size={19} strokeWidth={1.6} />
+            {tx('গোপনীয়তা', 'Privacy')}
+          </NavLink>
           <button type="button" onClick={toggleTheme} className="mx-3 flex min-h-11 items-center gap-3 rounded-md px-3 text-night-muted hover:text-on-night">
             <Sun aria-hidden size={19} strokeWidth={1.6} className="hidden [[data-theme=dark]_&]:block" />
             <Moon aria-hidden size={19} strokeWidth={1.6} className="[[data-theme=dark]_&]:hidden" />
@@ -67,6 +72,7 @@ export function AppShell() {
         </aside>
 
         <div className="min-w-0">
+          <AppNotices />
           <OfflineNotice />
           <main ref={main} tabIndex={-1} className={cx('mx-auto max-w-[68rem] px-4 sm:px-6 md:px-10', reading ? 'pb-48 pt-0' : 'pb-32 pt-6 md:pb-16 md:pt-10')}>
             <Outlet />

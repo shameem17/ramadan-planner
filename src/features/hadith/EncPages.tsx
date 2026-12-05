@@ -18,7 +18,7 @@ function useIndex() {
 
 function LoadFailure({ onRetry }: { onRetry: () => void }) {
   const { tx } = useI18n()
-  return <ErrorState message={tx('হাদিস লোড করা যায়নি। আবার চেষ্টা করুন।', 'Could not load hadith. Try again.')} onRetry={onRetry} />
+  return <ErrorState message={tx('হাদিস লোড করা যায়নি। আবার চেষ্টা করুন। অফলাইনে পেতে সেটিংস থেকে হাদিস বিশ্বকোষ সংরক্ষণ করুন।', 'Could not load hadith. Try again. To read offline, save the hadith encyclopedia in Settings.')} onRetry={onRetry} />
 }
 
 /** Chapter browser: `?c=<id>` shows its sub-chapters and every hadith under it. */

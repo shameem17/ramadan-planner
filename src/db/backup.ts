@@ -3,6 +3,8 @@ import { db, DEED_TYPES, FAST_STATES, GOAL_METRICS, HABIT_AREAS, HABIT_KINDS, PR
 
 export const BACKUP_APP = 'ramadan-companion'
 export const SCHEMA_VERSION = 1
+/** Generous: years of daily notes. A file this app exports must always be restorable. */
+export const MAX_BACKUP_BYTES = 50_000_000
 
 type Row = Record<string, unknown>
 type Check = (v: unknown) => boolean

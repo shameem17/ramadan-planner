@@ -2,7 +2,7 @@ import { bundled } from '../../services/content'
 import type { Ayah } from '../../services/quran'
 import type { Hadith } from '../../services/hadith'
 import { SURAH_BN } from '../../content/surahNames'
-import { loadHadith } from '../../services/hadeethenc'
+import type { EncHadith } from '../../services/hadeethenc'
 
 export const CATEGORIES = [
   { id: 'suhoor-iftar', bn: 'সেহরি ও ইফতার', en: 'Suhoor and Iftar' }, { id: 'morning-evening', bn: 'সকাল-সন্ধ্যা', en: 'Morning and evening' },
@@ -110,11 +110,10 @@ const HADITH_BOOK: Record<string, string> = { abudawud: 'সুনানে আ�
 const bnNum = (v: string | number) => String(v).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]!)
 
 export async function loadDuas(): Promise<Dua[]> {
-  const encIds = ENTRIES.flatMap((e) => (e.enc ? [e.enc] : []))
   const [q, h, enc] = await Promise.all([
     bundled('duas-quran.json') as Promise<Record<string, Ayah>>,
     bundled('duas-hadith.json') as Promise<Record<string, Hadith>>,
-    loadHadith(encIds),
+    bundled('duas-enc.json') as Promise<EncHadith[]>,
   ])
   return ENTRIES.map((e): Dua => {
     const base = { id: e.id, categories: e.categories, title: [e.bn, e.en] as [string, string], guidance: !!e.guidance }

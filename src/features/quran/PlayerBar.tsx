@@ -1,6 +1,7 @@
 import { LoaderCircle, Pause, Play, Repeat, SkipBack, SkipForward, X } from 'lucide-react'
 import { IconButton } from '../../components/ui/primitives'
 import { useI18n } from '../../i18n'
+import { useOnline } from '../../lib/useOnline'
 import { reciter as findReciter } from '../../services/audio'
 import { surahs } from '../../services/surahs'
 import { REPEATS, SPEEDS, usePreferences } from '../../stores/preferences'
@@ -9,6 +10,7 @@ import type { Recitation } from './useRecitation'
 export function PlayerBar({ player }: { player: Recitation }) {
   const { tx, num } = useI18n()
   const { reciter, speed, repeat, update } = usePreferences()
+  const online = useOnline()
   const { track, status, ref, time } = player
   if (!track) return null
   const voice = findReciter(reciter)
@@ -24,7 +26,8 @@ export function PlayerBar({ player }: { player: Recitation }) {
       <div className="mx-auto max-w-3xl px-3 py-2">
         {status === 'error' && (
           <p role="alert" className="py-1 text-sm text-danger">
-            {tx('অডিও পাওয়া যায়নি বা চালানো গেল না। ইন্টারনেট দেখুন, আবার চেষ্টা করুন, অথবা অন্য ক্বারি বেছে নিন।', 'Audio is missing or could not play. Check your connection, retry, or choose another reciter.')}
+            {online ? tx('অডিও পাওয়া যায়নি বা চালানো গেল না। ইন্টারনেট দেখুন, আবার চেষ্টা করুন, অথবা অন্য ক্বারি বেছে নিন।', 'Audio is missing or could not play. Check your connection, retry, or choose another reciter.')
+              : tx('অফলাইনে অডিও চালানো গেল না। এই অ্যাপ তিলাওয়াত সংরক্ষণ করে না।', 'Audio could not play offline. This app does not save recitations.')}
           </p>
         )}
         {player.fellBack && status !== 'error' && <p role="status" className="py-1 text-sm">{tx('পুরো সূরার ফাইল পাওয়া যায়নি, তাই আয়াত ধরে ধরে চলছে।', 'The full-surah file is unavailable, so it is playing ayah by ayah.')}</p>}

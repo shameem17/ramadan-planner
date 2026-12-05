@@ -29,7 +29,7 @@ function DeedForm({ initial, submitLabel, onSubmit, onCancel }: { initial?: Good
     <form onSubmit={submit} className="mt-3 space-y-2">
       <Segmented legend={tx('ধরন', 'Type')} hideLegend value={type} onChange={setType} options={DEED_TYPES.map((value) => ({ value, label: tx(...DEED_NAMES[value]) }))} />
       <div className="flex flex-wrap gap-2">
-        <input aria-label={label} placeholder={label} maxLength={120} className="field min-w-0 flex-1" value={text} onChange={(e) => setText(e.target.value)} />
+        <input autoComplete="off" aria-label={label} placeholder={label} maxLength={120} className="field min-w-0 flex-1" value={text} onChange={(e) => setText(e.target.value)} />
         <Button type="submit">{submitLabel}</Button>
         {onCancel && <Button variant="quiet" onClick={onCancel}>{tx('বাতিল', 'Cancel')}</Button>}
       </div>

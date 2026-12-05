@@ -2,10 +2,11 @@ import { ArrowLeft, ChevronLeft, ChevronRight, ListMusic, Play, SlidersHorizonta
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { toast } from '../../components/ui/overlays'
-import { Button, buttonClass, EmptyState, IconButton } from '../../components/ui/primitives'
+import { Button, buttonClass, EmptyState, IconButton, Note } from '../../components/ui/primitives'
 import { useBookmarks } from '../../components/ui/TextActions'
 import { toggleBookmark } from '../../db/repo'
 import { useI18n } from '../../i18n'
+import { useOnline } from '../../lib/useOnline'
 import { surahs } from '../../services/surahs'
 import { usePreferences } from '../../stores/preferences'
 import { juzOf, juzSegments, parseRef, rangeRefs, refKey } from './logic'
@@ -42,6 +43,7 @@ function Reader({ segments, focusKey, surahId, juz }: { segments: Array<{ surah:
   const { tx, num, t } = useI18n()
   const showTranslation = usePreferences((s) => s.showTranslation)
   const player = useRecitation()
+  const online = useOnline()
   const marks = useBookmarks('ayah')
   const favs = useBookmarks('favorite')
   const lastRead = useLastRead()
@@ -119,6 +121,8 @@ function Reader({ segments, focusKey, surahId, juz }: { segments: Array<{ surah:
           <Button variant={surah ? 'outline' : 'primary'} onClick={() => player.playAyahs(queue)}><ListMusic aria-hidden size={18} />{tx('আয়াত ধরে শুনুন', 'Play verse by verse')}</Button>
         </div>
       </div>
+
+      {!online && <Note>{tx('তিলাওয়াতের অডিও অফলাইনের জন্য সংরক্ষণ করা হয় না। শুনতে ইন্টারনেট লাগবে।', 'Recitation audio is not saved for offline use. Listening needs the internet.')}</Note>}
 
       {segments.map((s, i) => (
         <SurahSegment key={s.surah} id={s.surah} from={s.from} to={s.to} heading={!!juz} state={state}
