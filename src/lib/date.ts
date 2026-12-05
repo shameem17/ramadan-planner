@@ -20,22 +20,44 @@ export function toDateKey(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }
 
-const hijriFormat = new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura-nu-latn', {
-  year: 'numeric',
-  month: 'numeric',
-  day: 'numeric',
-})
+export type HijriCalendar = 'islamic-umalqura' | 'islamic-civil'
+
+/*
+ * A browser without an Islamic calendar silently formats Gregorian dates, so the calendar that was
+ * actually applied is checked before anything is read from it.
+ */
+function createHijriFormat(): { calendar: HijriCalendar; format: Intl.DateTimeFormat } | null {
+  for (const calendar of ['islamic-umalqura', 'islamic-civil'] as const) {
+    const format = new Intl.DateTimeFormat(`en-US-u-ca-${calendar}-nu-latn`, { year: 'numeric', month: 'numeric', day: 'numeric' })
+    if (format.resolvedOptions().calendar === calendar) return { calendar, format }
+  }
+  return null
+}
+const hijri = createHijriFormat()
+
+/** The calendar in use: Umm al-Qura, or the arithmetical civil calendar where it is missing. */
+export const hijriCalendar: HijriCalendar | null = hijri?.calendar ?? null
 
 /**
- * Umm al-Qura calendar date. `offset` corrects for local moon sighting.
- * The date changes at local midnight; the Maghrib boundary arrives with prayer times.
+ * Hijri date of a civil date. `offset` corrects for local moon sighting. Which civil date to pass
+ * (location timezone, Maghrib boundary) is the caller's decision.
  */
 export function toHijri(date: Date, offset = 0): HijriDate {
-  const parts = hijriFormat.formatToParts(addDays(date, offset))
+  if (!hijri) throw new Error('Hijri calendar unavailable')
+  const parts = hijri.format.formatToParts(addDays(date, offset))
   const read = (type: string) => parseInt(parts.find((p) => p.type === type)?.value ?? '', 10)
   const result = { year: read('year'), month: read('month'), day: read('day') }
   if (!result.year || !result.month || !result.day) throw new Error('Hijri calendar unavailable')
   return result
+}
+
+/** All civil dates of the Hijri month containing `date`. */
+export function hijriMonthDays(date: Date, offset = 0): Date[] {
+  const { day, month } = toHijri(date, offset)
+  const first = addDays(date, 1 - day)
+  const days: Date[] = []
+  for (let d = first; toHijri(d, offset).month === month; d = addDays(d, 1)) days.push(d)
+  return days
 }
 
 export type RamadanStatus = { inRamadan: true; day: number } | { inRamadan: false; daysUntil: number }

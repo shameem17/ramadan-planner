@@ -12,7 +12,7 @@ export const SPEEDS = [0.75, 1, 1.25, 1.5] as const
 /** Plays per ayah; 0 repeats until stopped. */
 export const REPEATS = [1, 2, 3, 5, 0] as const
 
-export const CALC_METHODS = ['Karachi', 'MuslimWorldLeague', 'UmmAlQura', 'Egyptian', 'Dubai', 'Singapore', 'NorthAmerica'] as const
+export const CALC_METHODS = ['Karachi', 'MuslimWorldLeague', 'UmmAlQura', 'Egyptian', 'Dubai', 'Qatar', 'Kuwait', 'MoonsightingCommittee', 'Singapore', 'Turkey', 'Tehran', 'NorthAmerica'] as const
 export const MADHABS = ['hanafi', 'shafi'] as const
 
 export type CalcMethod = (typeof CALC_METHODS)[number]
@@ -35,6 +35,8 @@ export interface Preferences {
   speed: Speed
   repeat: Repeat
   hijriOffset: number
+  /** Advance the shown Hijri date at Maghrib instead of midnight. */
+  hijriAtMaghrib: boolean
   calcMethod: CalcMethod
   madhab: Madhab
   showTranslation: boolean
@@ -50,6 +52,7 @@ export const defaultPreferences: Preferences = {
   speed: 1,
   repeat: 1,
   hijriOffset: 0,
+  hijriAtMaghrib: false,
   calcMethod: 'Karachi',
   madhab: 'hanafi',
   showTranslation: true,
@@ -75,6 +78,7 @@ export function sanitizePreferences(input: unknown): Preferences {
     calcMethod: oneOf(CALC_METHODS, raw.calcMethod, d.calcMethod),
     madhab: oneOf(MADHABS, raw.madhab, d.madhab),
     showTranslation: typeof raw.showTranslation === 'boolean' ? raw.showTranslation : d.showTranslation,
+    hijriAtMaghrib: typeof raw.hijriAtMaghrib === 'boolean' ? raw.hijriAtMaghrib : d.hijriAtMaghrib,
     hijriOffset:
       typeof offset === 'number' && Number.isInteger(offset) && offset >= MIN_HIJRI_OFFSET && offset <= MAX_HIJRI_OFFSET
         ? offset

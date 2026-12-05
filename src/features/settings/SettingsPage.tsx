@@ -83,7 +83,7 @@ export function SettingsPage() {
         <Section title={tx('ক্যালেন্ডার ও নামাজ', 'Calendar and prayer')}>
           <Segmented legend={tx('হিজরি তারিখ সমন্বয় (দিন)', 'Hijri adjustment (days)')} value={hijriOffset} options={offsets.map((value) => ({ value, label: value > 0 ? `+${num(value)}` : num(value) }))} onChange={(hijriOffset) => update({ hijriOffset })} />
           <p aria-live="polite" className="mt-2 text-muted">{date.hijri && `${tx('আজ', 'Today')}: ${date.hijri}`}</p>
-          <Link to="/prayer" className={`${buttonClass()} mt-3`}>{tx('অবস্থান ও হিসাব পদ্ধতি বদলান', 'Change location and method')}</Link>
+          <Link to="/prayer" className={`${buttonClass()} mt-3`}>{tx('অবস্থান, হিসাব পদ্ধতি ও হিজরি ক্যালেন্ডার', 'Location, method and Islamic calendar')}</Link>
         </Section>
         <Section title={tx('আপনার তথ্য', 'Your data')}>
           <p className="mb-4 text-muted">{tx('সব রেকর্ড শুধু এই ব্রাউজারে থাকে। ব্রাউজারের ডেটা মুছলে হারিয়ে যাবে, তাই মাঝে মাঝে ব্যাকআপ রাখুন। ব্যাকআপ ফাইল এনক্রিপ্ট করা নয়, যত্নে রাখুন।', 'Records live only in this browser. Back up regularly. The backup file is not encrypted, so keep it safe.')}</p>
