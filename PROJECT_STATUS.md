@@ -1,5 +1,20 @@
 # Project status — 2026-12-05
 
+## Prayer Times and Islamic Calendar (branch feat/prayer-calendar)
+- Location: browser geolocation with a message for each failure, preset cities, offline search of 3,022 cities
+  (GeoNames), or manual coordinates. Every location has its own IANA timezone; times use it, not the device's.
+- 12 Adhan methods, Hanafi/Shafi Asr, all parameters shown on screen; next prayer countdown (sunrise excluded),
+  suhoor/iftar, qibla bearing and distance.
+- Hijri: Intl Umm al-Qura (civil calendar fallback, never a silent Gregorian one), -2..+2 adjustment,
+  optional change at Maghrib, month calendar with main observances.
+- Automatic rules: seventh-of-the-night above 48 degrees latitude; Umm al-Qura Isha 120 minutes in Ramadan.
+- Verified: typecheck, 77 unit tests in five device timezones, production build, 28 Chromium checks
+  (incl. denied/granted geolocation, 320px largest text, axe in both languages and themes).
+- Not verified: times against an official local timetable, real phones, Safari, Firefox, screen readers.
+- Limits: no live compass; no per-prayer minute offsets; city names are English (except presets) and some use
+  older spellings; timezone lookup is approximate near borders (editable). Tracker and Planner dates still
+  follow the device's day and change at midnight.
+
 ## Hadith and Dua libraries (branch feat/hadith-dua-library, not yet merged)
 - Hadith: HadeethEnc encyclopedia (1,925, bundled) with chapter browsing, search, grade, takhrij, narrator opening,
   explanation; daily hadith (also on Home); local bookmarks; the six books as before.
@@ -49,7 +64,7 @@
 ## Not done
 - PWA / service worker: the app does not reload offline and is not installable.
 - hadith search across chapters; qibla live compass; PDF export.
-- Hijri date changes at midnight, not Maghrib.
+- Tracker and Planner Hijri dates change at midnight (Home and Prayer can change at Maghrib).
 - Not tested: real phones, Safari, Firefox, screen readers, deployment. Main JS chunk is 244 kB gzipped.
 
 ## Before public release

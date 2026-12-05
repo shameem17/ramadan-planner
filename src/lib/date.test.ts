@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, ramadanStatus, toDateKey, toHijri } from './date'
+import { addDays, hijriCalendar, hijriMonthDays, ramadanStatus, toDateKey, toHijri } from './date'
 
 describe('date keys', () => {
   it('uses the local civil date, also just after midnight', () => {
@@ -24,5 +24,17 @@ describe('hijri', () => {
     expect(ramadanStatus(first)).toEqual({ inRamadan: true, day: 1 })
     expect(ramadanStatus(new Date(2026, 1, 8))).toEqual({ inRamadan: false, daysUntil: 10 })
     expect(ramadanStatus(first, -1)).toEqual({ inRamadan: false, daysUntil: 1 })
+  })
+})
+
+describe('hijri month', () => {
+  it('uses Umm al-Qura here', () => {
+    expect(hijriCalendar).toBe('islamic-umalqura')
+  })
+  it('lists a whole month, shifted by the adjustment', () => {
+    const days = hijriMonthDays(new Date(2026, 1, 25))
+    expect(toDateKey(days[0]!)).toBe('2026-02-18')
+    expect([29, 30]).toContain(days.length)
+    expect(toDateKey(hijriMonthDays(new Date(2026, 1, 25), -1)[0]!)).toBe('2026-02-19')
   })
 })

@@ -37,7 +37,7 @@ export function PlannerPage() {
   const records = useAllRecords()
   const noted = useLiveQuery(async () => new Set((await db.plans.toArray()).map((p) => p.date)), [])
   const [other] = useState(() => ([0, 1] as const).map((b) => ramadanSeason(new Date(), hijriOffset, b).year))
-  const times = prayerTimes(selected, place, calcMethod, madhab)
+  const times = prayerTimes(selected, place, calcMethod, madhab, hijriOffset)
   const at = records && recordsByDate(records)
   const choose = (next: { y?: 0 | 1; day?: number }) => {
     const y = next.y ?? back
@@ -62,8 +62,8 @@ export function PlannerPage() {
             <Link to={`/tracker/${key}`} className={cx(buttonClass('primary'), 'mb-4 w-full')}>{key <= todayKey ? tx('এই দিনের আমল লিখুন', 'Record this day') : tx('এই দিনটি খুলুন', 'Open this day')}</Link>
             {at && <CategorySummary summary={daySummary(at(key))} />}
             <dl className="mt-4 flex flex-wrap gap-8">
-              <div><dt className="text-sm text-muted">{tx('সেহরি শেষ', 'Suhoor ends')}</dt><dd className="font-display text-2xl">{time(times.fajr)}</dd></div>
-              <div><dt className="text-sm text-muted">{tx('ইফতার', 'Iftar')}</dt><dd className="font-display text-2xl">{time(times.maghrib)}</dd></div>
+              <div><dt className="text-sm text-muted">{tx('সেহরি শেষ', 'Suhoor ends')}</dt><dd className="font-display text-2xl">{time(times.fajr, place.timeZone)}</dd></div>
+              <div><dt className="text-sm text-muted">{tx('ইফতার', 'Iftar')}</dt><dd className="font-display text-2xl">{time(times.maghrib, place.timeZone)}</dd></div>
             </dl>
             <p className="mb-4 text-sm text-muted">{tx(place.name, place.nameEn)}</p>
             <DayText key={key} table="plans" date={key} label={tx('এই দিনের নোট ও পরিকল্পনা', 'Note and plan for this day')} placeholder={tx('যেমন: আসরের পর সূরা আল-মুলক, পরিবারের সাথে ইফতার', 'e.g. Read Al-Mulk after Asr')} />

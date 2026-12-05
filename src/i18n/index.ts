@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { wallClock } from '../lib/timezone'
 import { usePreferences, type Language } from '../stores/preferences'
 import { bn } from './bn'
 import { en } from './en'
@@ -18,7 +19,12 @@ export function useI18n() {
       locale,
       num,
       tx: (bangla: string, english: string) => (language === 'en' ? english : bangla),
-      time: (d: Date) => `${num(d.getHours() % 12 || 12)}:${d.getMinutes() < 10 ? num(0) : ''}${num(d.getMinutes())}`,
+      /** Clock time in `timeZone` (the device's when omitted). A time that does not exist shows as a dash. */
+      time: (d: Date, timeZone?: string) => {
+        if (Number.isNaN(d.getTime())) return '—'
+        const { hour, minute } = wallClock(d, timeZone)
+        return `${num(hour % 12 || 12)}:${minute < 10 ? num(0) : ''}${num(minute)}`
+      },
       date: (d: Date, options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long' }) => new Intl.DateTimeFormat(locale, options).format(d),
     }
   }, [language])

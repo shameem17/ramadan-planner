@@ -9,6 +9,7 @@ import { db, PRAYERS } from '../../db/schema'
 import { prayedCount } from '../../db/stats'
 import { useI18n } from '../../i18n'
 import { toDateKey } from '../../lib/date'
+import { civilDate } from '../../lib/timezone'
 import { loadDuas } from '../duas/data'
 import { DailyHadith } from '../hadith/DailyHadith'
 import { surahs } from '../../services/quran'
@@ -23,7 +24,8 @@ import { useDateSummary } from './useDateSummary'
 export function HomePage() {
   const { tx, num } = useI18n()
   const date = useDateSummary()
-  const { now, place, today, next } = usePrayer()
+  const { now, place, civil, today, next } = usePrayer()
+  // Records belong to the device's day, even when the chosen location is in another timezone.
   const key = toDateKey(now)
   const day = useDay(key)
   const lastRead = useLiveQuery(() => db.meta.get('lastRead'), [])?.value as { surah: number; ayah: number } | undefined
@@ -31,8 +33,8 @@ export function HomePage() {
   const iftarDua = duas.data?.find((d) => d.id === 'iftar')
   // Between Fajr and Maghrib the fast is under way, so iftar is what matters.
   const toIftar = now >= today.fajr && now < today.maghrib
-  const target = toIftar ? today.maghrib : next.at
-  const targetName = toIftar ? tx('ইফতার', 'Iftar') : next.key === 'fajr' ? tx('সেহরি শেষ', 'Suhoor ends') : tx(...TIME_NAMES[next.key])
+  const target = toIftar ? today.maghrib : next?.at
+  const targetName = toIftar ? tx('ইফতার', 'Iftar') : next?.key === 'fajr' ? tx('সেহরি শেষ', 'Suhoor ends') : next ? tx(...TIME_NAMES[next.key]) : ''
   const surah = lastRead && surahs[lastRead.surah - 1]
 
   return (
@@ -47,13 +49,17 @@ export function HomePage() {
                 <p className="text-gold">{date.status.inRamadan ? tx(`রমজানের ${num(date.status.day)} তারিখ`, `Day ${date.status.day} of Ramadan`) : tx(`রমজান শুরু হতে আনুমানিক ${num(date.status.daysUntil)} দিন`, `About ${date.status.daysUntil} days until Ramadan`)}</p>
               </>
             )}
-            <p className="mt-5 text-night-muted">{targetName} {tx('পর্যন্ত বাকি', 'in')}</p>
-            <Countdown to={target} now={now} className="block font-display text-4xl sm:text-[3.5rem] sm:leading-tight" />
+            {target && (
+              <>
+                <p className="mt-5 text-night-muted">{targetName} {tx('পর্যন্ত বাকি', 'in')}</p>
+                <Countdown to={target} now={now} className="block font-display text-4xl sm:text-[3.5rem] sm:leading-tight" />
+              </>
+            )}
             <Link to="/prayer" className="inline-flex min-h-11 items-center text-sm text-night-muted underline underline-offset-4">{tx(place.name, place.nameEn)}, {tx('অবস্থান বদলান', 'change location')}</Link>
           </div>
           {date.hijri !== null && <MoonPhase day={date.hijriDay} className="size-20 shrink-0 sm:size-36" />}
         </div>
-        <DayArc times={today} now={now} next={toDateKey(next.at) === key ? next.key : undefined} />
+        <DayArc times={today} now={now} timeZone={place.timeZone} next={next && toDateKey(civilDate(next.at, place.timeZone)) === toDateKey(civil) ? next.key : undefined} />
       </section>
 
       <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">

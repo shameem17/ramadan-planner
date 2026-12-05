@@ -87,3 +87,9 @@ Reader routes hide the app navigation. Logic is in `features/quran/logic.ts`; pl
 `meta.khatam` is `{ start, days, done, day: { date, from } }`, counted in pages and separate from tracker logs.
 Favorites are bookmarks of type `favorite` (`"2"` or `"2:255"`). No database version change.
 A backup containing favorites cannot be restored by an older build.
+
+## Update: prayer times and dates
+- A prayer time is an instant. `lib/timezone.civilDate` gives the calendar date at the location; Adhan and the
+  Hijri helpers receive that date, and clock times are formatted in the location's IANA zone.
+- Location (`meta.location`) is `{ name, nameEn, lat, lng, timeZone }`. Older records without a zone are filled in once.
+- Personal records remain keyed by the device's civil date.

@@ -29,6 +29,7 @@ No personal record is sent. A Content-Security-Policy limits connections to thos
 
 ## Bundled content
 `node scripts/build-content.mjs` regenerates Quran, hadith and dua files from quran-json 3.1.2 and fawazahmed0/hadith-api.
+`node scripts/build-cities.mjs` regenerates `public/content/cities.json` (GeoNames, CC BY 4.0, via all-the-cities; credit required).
 `node scripts/build-hadeethenc.mjs` regenerates `public/content/hadeethenc` (HadeethEnc.com Bengali, v1.56.0; text unaltered, credit required).
 
 ## Documentation
