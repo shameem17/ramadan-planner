@@ -20,6 +20,7 @@ import { useAppearance } from './useAppearance'
 
 // Recharts is only needed here.
 const ProgressPage = lazy(() => import('../features/progress/ProgressPage'))
+const ReportPage = lazy(() => import('../features/progress/ReportPage'))
 
 function NotFound() {
   const { tx } = useI18n()
@@ -51,6 +52,7 @@ const router = createHashRouter([
       { path: '/duas', element: <DuasPage /> },
       { path: '/prayer', element: <PrayerPage /> },
       { path: '/progress', element: <Suspense fallback={<Loading />}><ProgressPage /></Suspense> },
+      { path: '/progress/report', element: <Suspense fallback={<Loading />}><ReportPage /></Suspense> },
       { path: '/settings', element: <SettingsPage /> },
       { path: '/more', element: <MorePage /> },
       { path: '*', element: <NotFound /> },

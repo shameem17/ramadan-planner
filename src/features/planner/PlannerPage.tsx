@@ -13,6 +13,7 @@ import { useToday } from '../../lib/useToday'
 import { prayerTimes } from '../../services/prayer'
 import { usePreferences } from '../../stores/preferences'
 import { usePlace } from '../prayer/usePrayer'
+import { countedRamadanDates } from '../progress/analytics'
 import { CategoryProgress } from '../progress/CategoryProgress'
 import { CategorySummary } from '../tracker/CategorySummary'
 import { daySummary, recordsByDate } from '../tracker/logic'
@@ -44,8 +45,7 @@ export function PlannerPage() {
     const day = next.day ?? (next.y === undefined ? index + 1 : undefined)
     setParams({ ...(y ? { y: 'prev' } : {}), ...(day ? { day: String(day) } : {}) }, { replace: true })
   }
-  // Month so far: elapsed calendar days, plus the 30th only if something was recorded on it.
-  const monthDates = keys.filter((d, i) => d <= todayKey && (i < season.length || (records && [records.fasting, records.salah, records.quranLog, records.dailyWorship, records.goodDeeds, records.habitLog].some((rows) => rows.some((r) => r.date === d)))))
+  const monthDates = records ? countedRamadanDates(records, keys, season.length, todayKey) : []
 
   return (
     <>

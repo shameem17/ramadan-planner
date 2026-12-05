@@ -1,13 +1,8 @@
 import type { ReactNode } from 'react'
 import { Bar, Section } from '../../components/ui/primitives'
 import { useI18n } from '../../i18n'
-import { periodSummary, VOLUNTARY_ITEMS, type AllRecords, type VoluntaryItem } from '../tracker/logic'
-
-const ITEM_NAMES: Record<VoluntaryItem, [string, string]> = {
-  taraweeh: ['তারাবিহ', 'Taraweeh'], tahajjud: ['তাহাজ্জুদ', 'Tahajjud'], quranRead: ['কুরআন পাঠ', 'Quran reading'], quranListen: ['তিলাওয়াত শোনা', 'Quran listening'],
-  morning: ['সকালের আজকার', 'Morning adhkar'], evening: ['সন্ধ্যার আজকার', 'Evening adhkar'], istighfar: ['ইস্তিগফার', 'Istighfar'], durood: ['দরুদ', 'Durood'],
-  dua: ['দোয়া', 'Duas'], deeds: ['সদকা ও ভালো কাজ', 'Sadaqah and deeds'],
-}
+import { periodSummary, VOLUNTARY_ITEMS, type AllRecords } from '../tracker/logic'
+import { ITEM_NAMES } from './names'
 
 function Row({ name, value, of }: { name: string; value: number; of: number }) {
   const { num } = useI18n()
