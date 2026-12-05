@@ -10,6 +10,7 @@ import { prayedCount } from '../../db/stats'
 import { useI18n } from '../../i18n'
 import { toDateKey } from '../../lib/date'
 import { loadDuas } from '../duas/data'
+import { DailyHadith } from '../hadith/DailyHadith'
 import { surahs } from '../../services/quran'
 import { TIME_NAMES } from '../../services/prayer'
 import { useContent } from '../../services/useContent'
@@ -81,13 +82,14 @@ export function HomePage() {
             <Link to={surah ? `/quran/${surah.id}?ayah=${lastRead!.ayah}` : '/quran/1'} className={cx(buttonClass('primary'), 'mt-3')}>{surah ? tx('পড়া চালিয়ে যান', 'Continue reading') : tx('সূরা আল-ফাতিহা পড়ুন', 'Read Al-Fatiha')}</Link>
           </Section>
           {iftarDua && (
-            <Section title={tx('ইফতারের দোয়া', 'Iftar dua')} action={<Link to="/duas?c=ramadan" className={buttonClass('quiet')}>{tx('আরও দোয়া', 'More duas')}</Link>}>
+            <Section title={tx('ইফতারের দোয়া', 'Iftar dua')} action={<Link to="/duas?c=suhoor-iftar" className={buttonClass('quiet')}>{tx('আরও দোয়া', 'More duas')}</Link>}>
               <p lang="ar" dir="rtl" className="arabic">{iftarDua.highlight}</p>
               <p className="text-sm text-muted">{iftarDua.source} ({iftarDua.grade})</p>
             </Section>
           )}
         </div>
       </div>
+      <div className="mt-10"><DailyHadith /></div>
       <p className="mt-8 text-sm text-muted">{tx('হিজরি তারিখ উম্মুল কুরা ক্যালেন্ডার থেকে হিসাব করা।', 'Hijri date from the Umm al-Qura calendar.')} <Link to="/settings" className="text-gold-ink underline underline-offset-4">{tx('তারিখ ঠিক করুন', 'Adjust')}</Link></p>
     </>
   )

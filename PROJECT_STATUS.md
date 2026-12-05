@@ -1,4 +1,15 @@
-# Project status — 2026-12-04
+# Project status — 2026-12-05
+
+## Hadith and Dua libraries (branch feat/hadith-dua-library, not yet merged)
+- Hadith: HadeethEnc encyclopedia (1,925, bundled) with chapter browsing, search, grade, takhrij, narrator opening,
+  explanation; daily hadith (also on Home); local bookmarks; the six books as before.
+- Duas: eight requested categories, featured Arabic phrase cut from source text, Bengali meaning, reference, grade,
+  local bookmarks. No verified Bengali pronunciation exists in our sources, and none is shown.
+- Verified: typecheck, 49 unit tests, production build, Chromium checks (bookmarks across reload, 320px, axe on
+  7 routes in both themes, no external requests on these screens).
+- Limits: global search covers the encyclopedia only (six books: per chapter). First search loads about 12 MB of
+  bundled files (uncompressed). No service worker yet, so not offline after closing the app.
+- Before release: compare HadeethEnc files with the official download; scholar review of dua selection and titles.
 
 ## Quran reading module (branch feat/quran-reader, 2026-12-04, pushed, not yet merged)
 - Surah and juz navigation, RTL reader with Bengali translation, ayah and full-surah audio, 4 reciters,

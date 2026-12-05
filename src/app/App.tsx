@@ -5,6 +5,7 @@ import { PageHeader } from '../components/ui/PageHeader'
 import { buttonClass, Loading } from '../components/ui/primitives'
 import { DuasPage } from '../features/duas/DuasPage'
 import { HadithBookPage, HadithPage, HadithSectionPage } from '../features/hadith/HadithPage'
+import { EncBrowsePage, EncEntryPage, HadithSearchPage } from '../features/hadith/EncPages'
 import { HomePage } from '../features/home/HomePage'
 import { MorePage } from '../features/more/MorePage'
 import { PlannerPage } from '../features/planner/PlannerPage'
@@ -42,6 +43,9 @@ const router = createHashRouter([
       { path: '/quran/juz/:juz', element: <JuzPage /> },
       { path: '/quran/:surah', element: <ReaderPage /> },
       { path: '/hadith', element: <HadithPage /> },
+      { path: '/hadith/search', element: <HadithSearchPage /> },
+      { path: '/hadith/enc', element: <EncBrowsePage /> },
+      { path: '/hadith/enc/:id', element: <EncEntryPage /> },
       { path: '/hadith/:book', element: <HadithBookPage /> },
       { path: '/hadith/:book/:section', element: <HadithSectionPage /> },
       { path: '/duas', element: <DuasPage /> },

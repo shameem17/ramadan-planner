@@ -28,7 +28,8 @@ chapters, or playing audio, contacts public content hosts, which see ordinary ne
 No personal record is sent. A Content-Security-Policy limits connections to those hosts.
 
 ## Bundled content
-`node scripts/build-content.mjs` regenerates `public/content` from quran-json 3.1.2 and fawazahmed0/hadith-api.
+`node scripts/build-content.mjs` regenerates Quran, hadith and dua files from quran-json 3.1.2 and fawazahmed0/hadith-api.
+`node scripts/build-hadeethenc.mjs` regenerates `public/content/hadeethenc` (HadeethEnc.com Bengali, v1.56.0; text unaltered, credit required).
 
 ## Documentation
 [Architecture](docs/ARCHITECTURE.md), [Content sources](docs/API_PLAN.md), [Design system](docs/DESIGN_SYSTEM.md)
