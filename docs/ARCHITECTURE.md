@@ -93,3 +93,8 @@ A backup containing favorites cannot be restored by an older build.
   Hijri helpers receive that date, and clock times are formatted in the location's IANA zone.
 - Location (`meta.location`) is `{ name, nameEn, lat, lng, timeZone }`. Older records without a zone are filled in once.
 - Personal records remain keyed by the device's civil date.
+
+## Update: PWA
+`build/sw.js` is a hand-written worker; `build/pwa.ts` fills in its file list at build time. Shell cache per version;
+one content cache keyed by file revision. Only listed same-origin files are handled; content APIs stay in IndexedDB.
+`src/pwa/` holds registration and the optional encyclopedia download. See PRIVACY_AND_OFFLINE.md.

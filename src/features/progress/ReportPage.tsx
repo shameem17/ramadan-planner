@@ -28,7 +28,7 @@ export default function ReportPage() {
         <PageHeader title={tx('PDF রিপোর্ট', 'PDF report')} sub={tx('রিপোর্টটি এই ডিভাইসেই তৈরি হয়; কোথাও পাঠানো হয় না।', 'The report is made on this device and sent nowhere.')} />
         <div className="mb-8 space-y-4">
           <Segmented legend={tx('সময়কাল', 'Period')} value={kind} onChange={(v) => set({ period: v })} options={options} />
-          <label className="block max-w-sm">{tx('রিপোর্টে আপনার নাম (ঐচ্ছিক, সংরক্ষণ হয় না)', 'Your name on the report (optional, not saved)')}<input className="field mt-1" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} /></label>
+          <label className="block max-w-sm">{tx('রিপোর্টে আপনার নাম (ঐচ্ছিক, সংরক্ষণ হয় না)', 'Your name on the report (optional, not saved)')}<input autoComplete="off" className="field mt-1" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} /></label>
           <label className="flex min-h-11 items-center gap-3"><input type="checkbox" className="size-5 accent-primary" checked={details} onChange={(e) => setDetails(e.target.checked)} />{tx('ভালো কাজের লেখা বিবরণও রাখুন', 'Include the text of good deeds')}</label>
           <Button variant="primary" disabled={!ready} onClick={() => window.print()}><Printer aria-hidden size={18} />{tx('PDF হিসেবে সংরক্ষণ', 'Save as PDF')}</Button>
           <Note>{tx('বোতাম চাপলে প্রিন্ট জানালা খুলবে। সেখানে গন্তব্য বা প্রিন্টার হিসেবে “Save as PDF” বেছে নিন। রিপোর্টে ব্যক্তিগত তথ্য থাকে, তাই কার সাথে ভাগ করছেন খেয়াল রাখুন। দিনলিপির লেখা রিপোর্টে রাখা হয় না।', 'The button opens the print dialog; choose “Save as PDF” as the destination. The report holds personal information, so take care who you share it with. Journal text is never included.')}</Note>

@@ -1,6 +1,14 @@
 # Project status — 2026-12-05
 
-## Ramadan Progress and Analytics (branch feat/progress-analytics, 2026-12-05)
+## PWA and privacy (branch feat/pwa-privacy, not yet merged)
+- Manifest, icons, service worker, offline app shell, update prompt, install button, offline notice and fallbacks.
+- Settings: offline status, optional encyclopedia download, backup/restore, PDF report link, full reset. New `/privacy` page.
+- Privacy audit fixes: spell check off, fuller reset across tabs, tighter CSP. Details and limits: docs/PRIVACY_AND_OFFLINE.md.
+- Verified: typecheck, 105 unit tests, production build, 62 Chromium checks with the server stopped, fresh-install offline run.
+- Not verified: real devices, Safari, Firefox, screen readers, HTTPS deployment, live content APIs and audio.
+- Offline audio is not supported. Main JS chunk is about 266 kB gzipped.
+
+## Ramadan Progress and Analytics (merged)
 - Progress has four sections: Summary (daily, weekly, whole period), Fasting and Salah, Quran (with khatam),
   Voluntary and goals (voluntary worship, habits, good deeds, goals). Periods: this/last Ramadan, 7 and 30 days.
 - All figures come from `features/progress/analytics.ts` over local records. No combined score. "Not recorded"
@@ -13,7 +21,7 @@
 - Limits: goals have no year, so one goal list is measured against whichever period is shown; manual goals and
   khatam are current values; habits count days before they were created; counted habits use the current target.
 
-## Prayer Times and Islamic Calendar (branch feat/prayer-calendar)
+## Prayer Times and Islamic Calendar (merged)
 - Location: browser geolocation with a message for each failure, preset cities, offline search of 3,022 cities
   (GeoNames), or manual coordinates. Every location has its own IANA timezone; times use it, not the device's.
 - 12 Adhan methods, Hanafi/Shafi Asr, all parameters shown on screen; next prayer countdown (sunrise excluded),
@@ -28,7 +36,7 @@
   older spellings; timezone lookup is approximate near borders (editable). Tracker and Planner dates still
   follow the device's day and change at midnight.
 
-## Hadith and Dua libraries (branch feat/hadith-dua-library, not yet merged)
+## Hadith and Dua libraries (merged)
 - Hadith: HadeethEnc encyclopedia (1,925, bundled) with chapter browsing, search, grade, takhrij, narrator opening,
   explanation; daily hadith (also on Home); local bookmarks; the six books as before.
 - Duas: eight requested categories, featured Arabic phrase cut from source text, Bengali meaning, reference, grade,
@@ -36,10 +44,10 @@
 - Verified: typecheck, 49 unit tests, production build, Chromium checks (bookmarks across reload, 320px, axe on
   7 routes in both themes, no external requests on these screens).
 - Limits: global search covers the encyclopedia only (six books: per chapter). First search loads about 12 MB of
-  bundled files (uncompressed). No service worker yet, so not offline after closing the app.
+  bundled files (uncompressed). Offline use needs the download in Settings.
 - Before release: compare HadeethEnc files with the official download; scholar review of dua selection and titles.
 
-## Quran reading module (branch feat/quran-reader, 2026-12-04, pushed, not yet merged)
+## Quran reading module (merged)
 - Surah and juz navigation, RTL reader with Bengali translation, ayah and full-surah audio, 4 reciters,
   repeat, speed, bookmarks, favorites, automatic last-read, font sizes, khatam planner.
 - Verified: typecheck, 38 unit tests, production build, 39 Chromium checks with **simulated** content and audio
@@ -75,7 +83,7 @@
 - Run `npm run verify:apis`, then open surah 2, play an ayah, open Muslim chapter 13.
 
 ## Not done
-- PWA / service worker: the app does not reload offline and is not installable.
+- offline recitation audio.
 - hadith search across chapters; qibla live compass.
 - Tracker and Planner Hijri dates change at midnight (Home and Prayer can change at Maghrib).
 - Not tested: real phones, Safari, Firefox, screen readers, deployment. Main JS chunk is 244 kB gzipped.
@@ -87,4 +95,4 @@
 4. Audio terms are personal/educational use.
 
 ## Next
-PWA, then live-source verification, then Safari and real-device testing.
+Merge feat/pwa-privacy, deploy to HTTPS, live-source verification, then Safari and real-device testing.

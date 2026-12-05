@@ -2,6 +2,7 @@ import { motion } from 'framer-motion'
 import { LoaderCircle, type LucideIcon } from 'lucide-react'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { useI18n } from '../../i18n'
+import { useOnline } from '../../lib/useOnline'
 
 export const cx = (...parts: Array<string | false | null | undefined>) => parts.filter(Boolean).join(' ')
 
@@ -68,9 +69,11 @@ export function Loading() {
 
 export function ErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
   const { tx } = useI18n()
+  const online = useOnline()
   return (
     <div role="alert" className="rounded-md border border-line bg-surface p-5">
       <p>{message}</p>
+      {!online && <p className="mt-1 text-sm text-muted">{tx('আপনি অফলাইনে আছেন। সংযোগ ফিরলে আবার চেষ্টা হবে।', 'You are offline. This retries when the connection returns.')}</p>}
       <Button className="mt-3" onClick={onRetry}>{tx('আবার চেষ্টা করুন', 'Try again')}</Button>
     </div>
   )

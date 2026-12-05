@@ -62,7 +62,7 @@ export function GoalList({ dates }: { dates: string[] }) {
         })}
       </ul>
       <form onSubmit={add} className="mt-5 grid grid-cols-[minmax(0,1fr)_6rem] gap-2">
-        <input className="field col-span-2" aria-label={tx('লক্ষ্যের নাম', 'Goal name')} placeholder={tx('লক্ষ্যের নাম (ঐচ্ছিক)', 'Goal name (optional)')} maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} />
+        <input autoComplete="off" className="field col-span-2" aria-label={tx('লক্ষ্যের নাম', 'Goal name')} placeholder={tx('লক্ষ্যের নাম (ঐচ্ছিক)', 'Goal name (optional)')} maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} />
         <select className="field" aria-label={tx('কী গোনা হবে', 'Measure')} value={metric} onChange={(e) => { const m = e.target.value as GoalMetric; setMetric(m); setTarget(String(METRICS[m][2])) }}>
           {GOAL_METRICS.map((m) => <option key={m} value={m}>{tx(METRICS[m][0], METRICS[m][1])}</option>)}
         </select>

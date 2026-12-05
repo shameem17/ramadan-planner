@@ -86,6 +86,8 @@ export function sanitizePreferences(input: unknown): Preferences {
   }
 }
 
+export const PREFERENCES_KEY = 'rc-preferences'
+
 interface PreferencesState extends Preferences {
   update: (patch: Partial<Preferences>) => void
 }
@@ -97,7 +99,7 @@ export const usePreferences = create<PreferencesState>()(
       update: (patch) => set(patch),
     }),
     {
-      name: 'rc-preferences',
+      name: PREFERENCES_KEY,
       version: 1,
       merge: (stored, current) => ({ ...current, ...sanitizePreferences(stored) }),
     },

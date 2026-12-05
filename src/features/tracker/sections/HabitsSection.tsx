@@ -26,7 +26,7 @@ function HabitForm({ initial, onSubmit, onCancel }: { initial?: Habit; onSubmit:
   const name = tx('অভ্যাস বা আমলের নাম', 'Name of habit or activity')
   return (
     <form onSubmit={submit} className="space-y-3 rounded-md border border-line bg-surface p-3">
-      <input autoFocus aria-label={name} placeholder={name} maxLength={80} className="field" value={title} onChange={(e) => setTitle(e.target.value)} />
+      <input autoFocus autoComplete="off" aria-label={name} placeholder={name} maxLength={80} className="field" value={title} onChange={(e) => setTitle(e.target.value)} />
       <Segmented legend={tx('কোন ভাগে গোনা হবে', 'Counts under')} value={area} onChange={setArea} options={HABIT_AREAS.map((value) => ({ value, label: tx(...AREA_NAMES[value]) }))} />
       <Segmented legend={tx('কীভাবে লিখবেন', 'How to record')} value={kind} onChange={setKind} options={HABIT_KINDS.map((value) => ({ value, label: tx(...KIND_NAMES[value]) }))} />
       {kind === 'count' && <label className="block">{tx('দৈনিক লক্ষ্য', 'Daily target')}<input type="number" min={1} className="field mt-1" value={target} onChange={(e) => setTarget(e.target.value)} /></label>}

@@ -9,7 +9,8 @@ export async function fetchJson(url: string): Promise<unknown> {
   try {
     return await request(url)
   } catch (error) {
-    if (error instanceof HttpError && error.status < 500) throw error
+    // A retry cannot help without a network or for a client error.
+    if (!navigator.onLine || (error instanceof HttpError && error.status < 500)) throw error
     return request(url)
   }
 }

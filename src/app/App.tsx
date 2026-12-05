@@ -10,12 +10,14 @@ import { HomePage } from '../features/home/HomePage'
 import { MorePage } from '../features/more/MorePage'
 import { PlannerPage } from '../features/planner/PlannerPage'
 import { PrayerPage } from '../features/prayer/PrayerPage'
+import { PrivacyPage } from '../features/privacy/PrivacyPage'
 import { QuranPage } from '../features/quran/QuranPage'
 import { KhatamPage } from '../features/quran/KhatamPage'
 import { JuzPage, ReaderPage } from '../features/quran/ReaderPage'
 import { SettingsPage } from '../features/settings/SettingsPage'
 import { TrackerPage } from '../features/tracker/TrackerPage'
 import { useI18n } from '../i18n'
+import { RouteError } from './RouteError'
 import { useAppearance } from './useAppearance'
 
 // Recharts is only needed here.
@@ -35,6 +37,7 @@ function NotFound() {
 const router = createHashRouter([
   {
     element: <AppShell />,
+    errorElement: <RouteError />,
     children: [
       { path: '/', element: <HomePage /> },
       { path: '/planner', element: <PlannerPage /> },
@@ -54,6 +57,7 @@ const router = createHashRouter([
       { path: '/progress', element: <Suspense fallback={<Loading />}><ProgressPage /></Suspense> },
       { path: '/progress/report', element: <Suspense fallback={<Loading />}><ReportPage /></Suspense> },
       { path: '/settings', element: <SettingsPage /> },
+      { path: '/privacy', element: <PrivacyPage /> },
       { path: '/more', element: <MorePage /> },
       { path: '*', element: <NotFound /> },
     ],
