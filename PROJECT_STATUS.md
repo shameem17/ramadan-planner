@@ -1,5 +1,18 @@
 # Project status — 2026-12-05
 
+## Ramadan Progress and Analytics (branch feat/progress-analytics, 2026-12-05)
+- Progress has four sections: Summary (daily, weekly, whole period), Fasting and Salah, Quran (with khatam),
+  Voluntary and goals (voluntary worship, habits, good deeds, goals). Periods: this/last Ramadan, 7 and 30 days.
+- All figures come from `features/progress/analytics.ts` over local records. No combined score. "Not recorded"
+  is never counted as missed.
+- PDF report at `/progress/report`: made through the browser's print dialog (Save as PDF), so Bengali is shaped
+  correctly and no library or server is used. Journal text is never included; deed text only if ticked.
+- Verified: typecheck, 95 unit tests, production build, Chromium checks against a seeded 30-day dataset counted
+  independently, axe and 320px largest text (en light, bn dark), PDF rendered in both languages, no external requests.
+- Not verified: print dialog on real phones (especially iOS and installed apps), Safari, Firefox, screen readers.
+- Limits: goals have no year, so one goal list is measured against whichever period is shown; manual goals and
+  khatam are current values; habits count days before they were created; counted habits use the current target.
+
 ## Prayer Times and Islamic Calendar (branch feat/prayer-calendar)
 - Location: browser geolocation with a message for each failure, preset cities, offline search of 3,022 cities
   (GeoNames), or manual coordinates. Every location has its own IANA timezone; times use it, not the device's.
@@ -63,7 +76,7 @@
 
 ## Not done
 - PWA / service worker: the app does not reload offline and is not installable.
-- hadith search across chapters; qibla live compass; PDF export.
+- hadith search across chapters; qibla live compass.
 - Tracker and Planner Hijri dates change at midnight (Home and Prayer can change at Maghrib).
 - Not tested: real phones, Safari, Firefox, screen readers, deployment. Main JS chunk is 244 kB gzipped.
 

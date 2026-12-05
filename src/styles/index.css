@@ -27,3 +27,17 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+@media print {
+  @page { size: A4; margin: 14mm; }
+  /* Paper is always light, whatever theme the screen uses. */
+  :root, :root[data-theme="dark"] {
+    --bg: #fff; --surface: #fff; --sunken: #e8e5dc; --ink: #102d26; --muted: #45554f;
+    --line: #d5d0c2; --edge: #807b6a; --primary: #102d26; color-scheme: light;
+  }
+  html { font-size: 87.5%; }
+  body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  aside, nav, [role="status"] { display: none !important; }
+  main { max-width: none !important; padding: 0 !important; }
+  main:has(.report) { margin: 0; }
+  div:has(> div > main .report) { display: block !important; min-height: 0 !important; }
+}
