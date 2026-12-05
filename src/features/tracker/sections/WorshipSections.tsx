@@ -7,7 +7,7 @@ import { FAST_STATES, type FastState } from '../../../db/schema'
 import { prayedCount } from '../../../db/stats'
 import { useI18n } from '../../../i18n'
 import { useContent } from '../../../services/useContent'
-import { CATEGORIES, loadDuas } from '../../duas/data'
+import { CATEGORIES, loadDuas, type Dua } from '../../duas/data'
 import { PrayerRows } from '../PrayerRows'
 import type { Day } from '../useDay'
 
@@ -84,6 +84,8 @@ export function DhikrSection({ day }: { day: Day }) {
   )
 }
 
+const isRamadan = (d: Dua) => d.id === 'iftar' || d.id === 'qadr'
+
 export function DuaSection({ day }: { day: Day }) {
   const { tx, num } = useI18n()
   const duas = useContent('duas', loadDuas)
@@ -100,11 +102,11 @@ export function DuaSection({ day }: { day: Day }) {
         : !duas.data ? <Loading />
         : (
           <>
-            <div className="flex flex-wrap gap-2">{duas.data.filter((d) => d.category === 'ramadan' || done.has(d.id)).map((d) => chip(d.id, d.title))}</div>
+            <div className="flex flex-wrap gap-2">{duas.data.filter((d) => !d.guidance && (isRamadan(d) || done.has(d.id))).map((d) => chip(d.id, d.title))}</div>
             <details className="mt-2">
               <summary className="min-h-11 py-2 text-gold-ink">{tx('আরও দোয়া', 'More duas')}</summary>
-              {CATEGORIES.filter((c) => c.id !== 'ramadan').map((c) => {
-                const list = duas.data!.filter((d) => d.category === c.id && !done.has(d.id))
+              {CATEGORIES.map((c) => {
+                const list = duas.data!.filter((d) => !d.guidance && !isRamadan(d) && d.categories[0] === c.id && !done.has(d.id))
                 return list.length === 0 ? null : (
                   <div key={c.id} className="mt-2">
                     <h3 className="mb-1 text-base">{tx(c.bn, c.en)}</h3>

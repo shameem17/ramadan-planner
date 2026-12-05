@@ -70,3 +70,22 @@ Browser checks simulated them. Run `npm run verify:apis`, then try each reciter.
   romanised Bengali *translations*, not pronunciation of the Arabic. No other verified dataset was found.
 - Juz and page starts: `src/content/quranIndex.json`, from fawazahmed0/quran-api `info.json` (Unlicense),
   built by `scripts/build-quran-index.mjs`. Juz starts are checked in tests; page starts only at sample points.
+
+## Update 2026-12-05: Hadith and Dua libraries
+
+| Source | Used for | Terms |
+|---|---|---|
+| HadeethEnc.com Bengali export v1.56.0 (2026-06-12), 1,925 hadith | encyclopedia, search, daily hadith, most hadith duas | republishing allowed: no changes, credit publisher and source, state the version, keep version information, report translation notes to the source, follow new versions, no unsuitable ads |
+| fawazahmed0/hadith-api | six books; iftar, Laylat al-Qadr and three other duas | Unlicense; Bengali translators unknown |
+| quran-json (Tanzil) | Quran duas | see above |
+
+- **The HadeethEnc files come from a third-party mirror** (Younes12345698/hadeethenc-mirror, pinned commit), because
+  hadeethenc.com was unreachable from the build environment. The mirror's own SHA-256 is checked, which does not
+  prove it matches the publisher. **Compare against the official download before public release.**
+- The terms above are as quoted by that mirror (read 2026-10-14) and agree with a summary of hadeethenc.com/en/home read 2026-12-05.
+- Rebuild: `node scripts/build-hadeethenc.mjs` (update the pinned URL for a new version).
+- Numbers shown for these are HadeethEnc ids, not book hadith numbers. Narrator is the source's Arabic opening
+  sentence (`hadeeth_intro`); there is no Bengali narrator field. Grades and takhrij are shown verbatim.
+- **Bengali pronunciation:** none shown. The community dua datasets found (riadmonir/dua-api, islamicapi/masnun-dua,
+  ThelightHub/dua-api) name no reviewer. OpenDua's page mentions no Bengali.
+- No specific suhoor supplication was found in these sources; only narrations about suhoor are shown.
