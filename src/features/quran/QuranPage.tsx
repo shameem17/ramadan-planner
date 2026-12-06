@@ -10,6 +10,7 @@ import { toggleBookmark } from '../../db/repo'
 import type { Bookmark } from '../../db/schema'
 import { useI18n } from '../../i18n'
 import { toDateKey } from '../../lib/date'
+import { searchForm } from '../../lib/text'
 import { cachedKeys } from '../../services/content'
 import { isBundled, surahs } from '../../services/quran'
 import { juzSegments, khatamToday, parseRef, TOTAL_PAGES } from './logic'
@@ -69,8 +70,8 @@ function SurahList() {
   const { tx, num } = useI18n()
   const [query, setQuery] = useState('')
   const cache = useLiveQuery(() => cachedKeys(), []) ?? []
-  const digits = query.replace(/[০-৯]/g, (d) => String('০১২৩৪৫৬৭৮৯'.indexOf(d))).trim()
-  const norm = (s: string) => s.replace(/[-\s]/g, '')
+  const digits = searchForm(query)
+  const norm = (s: string) => searchForm(s).replace(/[-\s]/g, '')
   const list = surahs.filter((s) => !digits || String(s.id) === digits || norm(s.bn).includes(norm(digits)) || s.arabic.includes(digits))
   return (
     <>

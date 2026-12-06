@@ -5,6 +5,7 @@ import { PageHeader } from '../../components/ui/PageHeader'
 import { IconButton, Loading, Note, Section } from '../../components/ui/primitives'
 import { useI18n } from '../../i18n'
 import { addDays, fromDateKey, ramadanSeason, toDateKey, toHijri } from '../../lib/date'
+import { scrollBehavior } from '../../lib/motion'
 import { useToday } from '../../lib/useToday'
 import { usePreferences } from '../../stores/preferences'
 import { CategorySummary } from './CategorySummary'
@@ -31,7 +32,7 @@ export function TrackerPage() {
   // Future days can be opened and planned, but nothing can be recorded as done yet.
   const locked = key > todayKey
   const go = (d: Date) => navigate(toDateKey(d) === todayKey ? '/tracker' : `/tracker/${toDateKey(d)}`)
-  const jump = (id: string) => document.getElementById(`cat-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const jump = (id: string) => document.getElementById(`cat-${id}`)?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
   const group = (id: string, title: string, children: React.ReactNode) => (
     <div id={`cat-${id}`} className="scroll-mt-4 space-y-8">
       <h2 className="rounded-sm bg-wash px-3 py-2 text-lg">{title}</h2>
@@ -42,7 +43,8 @@ export function TrackerPage() {
   return (
     <>
       <PageHeader
-        title={ramadanDay ? `${tx('রমজান', 'Ramadan')} ${num(ramadanDay)}` : tx('দৈনিক আমল', 'Daily Tracker')}
+        title={season && ramadanDay > season.length ? tx(`রমজান ${num(ramadanDay)} অথবা ঈদ`, `Ramadan ${ramadanDay} or Eid`)
+          : ramadanDay ? `${tx('রমজান', 'Ramadan')} ${num(ramadanDay)}` : tx('দৈনিক আমল', 'Daily Tracker')}
         sub={`${fmt(selected, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}, ${num(hijri.day)} ${t.hijriMonths[hijri.month - 1]}`}
         actions={
           <div className="flex w-full min-w-0 items-center gap-1 sm:w-auto">

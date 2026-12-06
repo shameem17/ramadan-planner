@@ -7,6 +7,7 @@ import { Button, buttonClass, EmptyState, ErrorState, Loading, Note, Section } f
 import { Segmented } from '../../components/ui/Segmented'
 import { TextActions, useBookmarks } from '../../components/ui/TextActions'
 import { useI18n } from '../../i18n'
+import { searchForm } from '../../lib/text'
 import { cachedKeys } from '../../services/content'
 import { BOOKS, findBook, isBundledSection, loadSection, RAMADAN_SECTIONS, sectionsOf, type BookId, type Hadith } from '../../services/hadith'
 import { useContent } from '../../services/useContent'
@@ -79,7 +80,7 @@ export function HadithBookPage() {
   const { tx, num } = useI18n()
   const saved = useLiveQuery(() => cachedKeys(), []) ?? []
   const book = findBook(useParams().book)
-  if (!book) return <EmptyState title={tx('গ্রন্থটি পাওয়া যায়নি', 'Collection not found')} action={<Link to="/hadith" className={buttonClass()}>{tx('হাদিসে ফিরুন', 'Back')}</Link>} />
+  if (!book) return <EmptyState page title={tx('গ্রন্থটি পাওয়া যায়নি', 'Collection not found')} action={<Link to="/hadith" className={buttonClass()}>{tx('হাদিসে ফিরুন', 'Back')}</Link>} />
   return (
     <>
       <Back to="/hadith" label={tx('সব গ্রন্থ', 'All collections')} />
@@ -100,7 +101,7 @@ export function HadithSectionPage() {
   const section = Number(sectionParam)
   const name = book && sectionsOf(book.id).find(([n]) => n === section)?.[1]
   const { tx } = useI18n()
-  if (!book || !name) return <EmptyState title={tx('অধ্যায়টি পাওয়া যায়নি', 'Chapter not found')} action={<Link to="/hadith" className={buttonClass()}>{tx('হাদিসে ফিরুন', 'Back')}</Link>} />
+  if (!book || !name) return <EmptyState page title={tx('অধ্যায়টি পাওয়া যায়নি', 'Chapter not found')} action={<Link to="/hadith" className={buttonClass()}>{tx('হাদিসে ফিরুন', 'Back')}</Link>} />
   return <SectionReader key={`${book.id}/${section}`} book={book.id} section={section} name={name} focus={Number(params.get('h')) || 0} />
 }
 
@@ -113,9 +114,9 @@ function SectionReader({ book, section, name, focus }: { book: BookId; section: 
   const [query, setQuery] = useState(focus ? String(focus) : '')
   const [limit, setLimit] = useState(PAGE)
   const title = RAMADAN_SECTIONS.find((s) => s.book === book && s.section === section)
-  const q = query.trim()
-  const asNumber = Number(q.replace(/[০-৯]/g, (d) => String('০১২৩৪৫৬৭৮৯'.indexOf(d))))
-  const matches = (h: Hadith) => !q || (Number.isInteger(asNumber) ? h.n === asNumber : h.bn.includes(q) || h.ar.includes(q))
+  const q = searchForm(query)
+  const asNumber = Number(q)
+  const matches = (h: Hadith) => !q || (Number.isInteger(asNumber) ? h.n === asNumber : searchForm(h.bn).includes(q) || searchForm(h.ar).includes(q))
   const list = content.data?.filter(matches)
 
   return (
@@ -137,7 +138,7 @@ function SectionReader({ book, section, name, focus }: { book: BookId; section: 
               <article key={h.n} className="border-t border-line py-7">
                 <h2 className="text-lg text-gold-ink">{tx('হাদিস', 'Hadith')} {num(h.n)}</h2>
                 {h.ar && <p lang="ar" dir="rtl" className="arabic arabic-long mt-2">{h.ar}</p>}
-                <p lang="bn" className="translation mt-3 max-w-[68ch]">{h.bn || <span className="text-muted">বাংলা অনুবাদ নেই</span>}</p>
+                <p lang="bn" className="translation mt-3 max-w-[68ch]">{h.bn || <span className="text-muted">{tx('বাংলা অনুবাদ নেই', 'No Bengali translation')}</span>}</p>
                 <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4">
                   <p className="text-sm text-muted">{h.grades.length ? h.grades.slice(0, 2).map((g) => `${g.grade} (${g.name})`).join(', ') : tx('মানের তথ্য উৎসে নেই', 'No grade in source')}</p>
                   <TextActions type="hadith" refId={ref} saved={saved.has(ref)} label={`${tx('হাদিস', 'hadith')} ${num(h.n)}`} copyText={`${h.ar}\n\n${h.bn}\n\n${info.en} ${h.n}`} />

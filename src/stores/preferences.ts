@@ -105,3 +105,13 @@ export const usePreferences = create<PreferencesState>()(
     },
   ),
 )
+
+/*
+ * Every save writes the whole object, so a tab with old values would undo a choice made in another
+ * tab. Re-read when another tab saves. (A removed key is a reset, handled in db/reset.)
+ */
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (event) => {
+    if (event.key === PREFERENCES_KEY && event.newValue !== null) void usePreferences.persist.rehydrate()
+  })
+}

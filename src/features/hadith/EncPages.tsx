@@ -16,9 +16,9 @@ function useIndex() {
   return useContent('enc-index', loadIndex)
 }
 
-function LoadFailure({ onRetry }: { onRetry: () => void }) {
+function LoadFailure({ onRetry, untitled }: { onRetry: () => void; untitled?: boolean }) {
   const { tx } = useI18n()
-  return <ErrorState message={tx('হাদিস লোড করা যায়নি। আবার চেষ্টা করুন। অফলাইনে পেতে সেটিংস থেকে হাদিস বিশ্বকোষ সংরক্ষণ করুন।', 'Could not load hadith. Try again. To read offline, save the hadith encyclopedia in Settings.')} onRetry={onRetry} />
+  return <>{!untitled && <PageHeader title={tx('হাদিস', 'Hadith')} />}<ErrorState message={tx('হাদিস লোড করা যায়নি। আবার চেষ্টা করুন। অফলাইনে পেতে সেটিংস থেকে হাদিস বিশ্বকোষ সংরক্ষণ করুন।', 'Could not load hadith. Try again. To read offline, save the hadith encyclopedia in Settings.')} onRetry={onRetry} /></>
 }
 
 /** Chapter browser: `?c=<id>` shows its sub-chapters and every hadith under it. */
@@ -71,7 +71,7 @@ export function EncEntryPage() {
   const marks = useBookmarks('hadith')
   if (index.error || entry.error) return <LoadFailure onRetry={index.error ? index.retry : entry.retry} />
   if (!index.data) return <Loading />
-  if (!known) return <EmptyState title={tx('হাদিসটি পাওয়া যায়নি', 'Hadith not found')} action={<Link to="/hadith" className={buttonClass()}>{tx('হাদিসে ফিরুন', 'Back')}</Link>} />
+  if (!known) return <EmptyState page title={tx('হাদিসটি পাওয়া যায়নি', 'Hadith not found')} action={<Link to="/hadith" className={buttonClass()}>{tx('হাদিসে ফিরুন', 'Back')}</Link>} />
   const h = entry.data?.[0]
   const chapters = index.data.categories.filter((c) => known.categories.includes(c.id))
   return (
@@ -103,7 +103,7 @@ export function HadithSearchPage() {
       <Back to="/hadith" label={tx('হাদিস', 'Hadith')} />
       <PageHeader title={tx('হাদিস খুঁজুন', 'Search hadith')} sub={tx('হাদিস বিশ্বকোষে বাংলা বা আরবি শব্দ, অথবা HadeethEnc নম্বর। ছয় গ্রন্থ খুঁজতে অধ্যায় খুলুন।', 'Bengali or Arabic words, or a HadeethEnc number, in the encyclopedia. To search the six books, open a chapter.')} />
       <input type="search" autoFocus className="field max-w-md" aria-label={tx('খুঁজুন', 'Search')} placeholder={tx('যেমন: রোজা, نية, ৪৪৯৮', 'e.g. রোজা, نية, 4498')} value={query} onChange={(e) => setParams(e.target.value ? { q: e.target.value } : {}, { replace: true })} />
-      {all.error || index.error ? <div className="mt-4"><LoadFailure onRetry={() => { all.retry(); index.retry() }} /></div>
+      {all.error || index.error ? <div className="mt-4"><LoadFailure untitled onRetry={() => { all.retry(); index.retry() }} /></div>
         : !ready ? <Loading />
         : active && (
           <>

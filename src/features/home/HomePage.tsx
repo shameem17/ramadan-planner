@@ -1,14 +1,13 @@
-import { useLiveQuery } from 'dexie-react-hooks'
 import { Link } from 'react-router'
 import { MoonPhase } from '../../components/ui/MoonPhase'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Bar, buttonClass, cx, Section } from '../../components/ui/primitives'
 import { CheckRow } from '../../components/ui/controls'
 import { setFasting, setPrayer } from '../../db/repo'
-import { db, PRAYERS } from '../../db/schema'
+import { PRAYERS } from '../../db/schema'
 import { prayedCount } from '../../db/stats'
 import { useI18n } from '../../i18n'
-import { toDateKey } from '../../lib/date'
+import { hijriCalendar, toDateKey } from '../../lib/date'
 import { civilDate } from '../../lib/timezone'
 import { loadDuas } from '../duas/data'
 import { DailyHadith } from '../hadith/DailyHadith'
@@ -18,6 +17,7 @@ import { useContent } from '../../services/useContent'
 import { Countdown } from '../prayer/Countdown'
 import { DayArc } from '../prayer/DayArc'
 import { usePrayer } from '../prayer/usePrayer'
+import { useLastRead } from '../quran/useQuranData'
 import { useDay } from '../tracker/useDay'
 import { useDateSummary } from './useDateSummary'
 
@@ -28,7 +28,7 @@ export function HomePage() {
   // Records belong to the device's day, even when the chosen location is in another timezone.
   const key = toDateKey(now)
   const day = useDay(key)
-  const lastRead = useLiveQuery(() => db.meta.get('lastRead'), [])?.value as { surah: number; ayah: number } | undefined
+  const lastRead = useLastRead()
   const duas = useContent('duas', loadDuas)
   const iftarDua = duas.data?.find((d) => d.id === 'iftar')
   // Between Fajr and Maghrib the fast is under way, so iftar is what matters.
@@ -46,7 +46,7 @@ export function HomePage() {
             {date.hijri === null ? <p role="alert">{tx('হিজরি তারিখ হিসাব করা যাচ্ছে না।', 'Hijri date unavailable.')}</p> : (
               <>
                 <p className="font-display text-2xl sm:text-3xl">{date.hijri}</p>
-                <p className="text-gold">{date.status.inRamadan ? tx(`রমজানের ${num(date.status.day)} তারিখ`, `Day ${date.status.day} of Ramadan`) : tx(`রমজান শুরু হতে আনুমানিক ${num(date.status.daysUntil)} দিন`, `About ${date.status.daysUntil} days until Ramadan`)}</p>
+                <p className="text-gold">{date.status.inRamadan ? tx(`রমজানের ${num(date.status.day)} তারিখ`, `Day ${date.status.day} of Ramadan`) : tx(`রমজান শুরু হতে আনুমানিক ${num(date.status.daysUntil)} দিন`, `About ${date.status.daysUntil} ${date.status.daysUntil === 1 ? 'day' : 'days'} until Ramadan`)}</p>
               </>
             )}
             {target && (
@@ -96,7 +96,8 @@ export function HomePage() {
         </div>
       </div>
       <div className="mt-10"><DailyHadith /></div>
-      <p className="mt-8 text-sm text-muted">{tx('হিজরি তারিখ উম্মুল কুরা ক্যালেন্ডার থেকে হিসাব করা।', 'Hijri date from the Umm al-Qura calendar.')} <Link to="/settings" className="text-gold-ink underline underline-offset-4">{tx('তারিখ ঠিক করুন', 'Adjust')}</Link></p>
+      <p className="mt-8 text-sm text-muted">{hijriCalendar === 'islamic-umalqura' ? tx('হিজরি তারিখ উম্মুল কুরা ক্যালেন্ডার থেকে হিসাব করা।', 'Hijri date from the Umm al-Qura calendar.')
+        : tx('হিজরি তারিখ গাণিতিক ইসলামিক ক্যালেন্ডার থেকে হিসাব করা।', 'Hijri date from the arithmetical Islamic calendar.')} <Link to="/settings" className="text-gold-ink underline underline-offset-4">{tx('তারিখ ঠিক করুন', 'Adjust')}</Link></p>
     </>
   )
 }

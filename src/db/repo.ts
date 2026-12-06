@@ -103,6 +103,11 @@ export async function bumpHabit(habitId: string, date: string, delta: number) {
 }
 
 export const saveGoal = (goal: Omit<Goal, 'updatedAt'>) => db.goals.put({ ...goal, updatedAt: now() })
+export const bumpGoal = (id: string, delta: number) =>
+  db.transaction('rw', db.goals, async () => {
+    const old = await db.goals.get(id)
+    if (old) await db.goals.put({ ...old, manual: Math.max(0, old.manual + delta), updatedAt: now() })
+  })
 
 export async function saveText(table: 'journal' | 'plans', date: string, text: string) {
   if (text.trim()) await db[table].put({ date, text, updatedAt: now() })

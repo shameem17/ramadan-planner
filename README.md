@@ -35,4 +35,4 @@ No personal record is sent. A Content-Security-Policy limits connections to thos
 `node scripts/build-dua-enc.mjs` regenerates `public/content/duas-enc.json` (entries quoted by duas, so they work offline).
 
 ## Documentation
-[Privacy and offline](docs/PRIVACY_AND_OFFLINE.md), [Architecture](docs/ARCHITECTURE.md), [Content sources](docs/API_PLAN.md), [Design system](docs/DESIGN_SYSTEM.md)
+[Privacy and offline](docs/PRIVACY_AND_OFFLINE.md), [Architecture](docs/ARCHITECTURE.md), [Content sources](docs/API_PLAN.md), [Design system](docs/DESIGN_SYSTEM.md), [QA audit](docs/QA_AUDIT.md)
