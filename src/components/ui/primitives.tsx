@@ -47,10 +47,12 @@ export function Section({ title, action, children, className }: { title: string;
   )
 }
 
-export function EmptyState({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
+/** `page` marks a state that is the whole screen, so its title is the page heading. */
+export function EmptyState({ title, children, action, page }: { title: string; children?: ReactNode; action?: ReactNode; page?: boolean }) {
+  const Heading = page ? 'h1' : 'h2'
   return (
     <div className="mx-auto max-w-xl rounded-t-[7rem] rounded-b-md border border-line bg-surface px-6 pb-8 pt-16 text-center">
-      <h2 className="text-xl">{title}</h2>
+      <Heading className="text-xl">{title}</Heading>
       {children && <p className="mx-auto mt-2 max-w-[44ch] text-muted">{children}</p>}
       {action && <div className="mt-5 flex flex-wrap justify-center gap-3">{action}</div>}
     </div>

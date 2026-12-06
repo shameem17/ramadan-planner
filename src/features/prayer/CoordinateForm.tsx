@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Button } from '../../components/ui/primitives'
 import { useI18n } from '../../i18n'
+import { toLatinDigits } from '../../lib/text'
 import { validCoordinates } from '../../services/location'
 import type { Place } from '../../services/prayer'
 
@@ -18,7 +19,7 @@ export function CoordinateForm({ place, onSave }: { place: Place; onSave: (place
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    const a = Number(lat), b = Number(lng)
+    const a = Number(toLatinDigits(lat)), b = Number(toLatinDigits(lng))
     if (!lat.trim() || !lng.trim() || !validCoordinates(a, b)) return setInvalid(true)
     setInvalid(false)
     const moved = a !== place.lat || b !== place.lng
@@ -38,7 +39,7 @@ export function CoordinateForm({ place, onSave }: { place: Place; onSave: (place
             {options.map((z) => <option key={z} value={z}>{z}</option>)}
           </select>
         </label>
-        {invalid && <p role="alert" className="text-danger">{tx('অক্ষাংশ −৯০ থেকে ৯০ এবং দ্রাঘিমাংশ −১৮০ থেকে ১৮০ হতে হবে (ইংরেজি সংখ্যায়)।', 'Latitude must be −90 to 90 and longitude −180 to 180.')}</p>}
+        {invalid && <p role="alert" className="text-danger">{tx('অক্ষাংশ −৯০ থেকে ৯০ এবং দ্রাঘিমাংশ −১৮০ থেকে ১৮০ হতে হবে।', 'Latitude must be −90 to 90 and longitude −180 to 180.')}</p>}
         <Button type="submit">{tx('সংরক্ষণ করুন', 'Save')}</Button>
       </form>
     </details>

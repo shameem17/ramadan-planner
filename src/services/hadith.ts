@@ -31,9 +31,10 @@ interface RawSection { hadiths: Array<{ hadithnumber: number; text: string; grad
 
 async function remote(base: string, book: BookId, section: number): Promise<Hadith[]> {
   const [bn, ar] = (await Promise.all(['ben', 'ara'].map((l) => fetchJson(`${base}/${l}-${book}/sections/${section}.json`)))) as [RawSection, RawSection]
-  if (!bn.hadiths?.length) throw new Error('empty section')
+  const valid = (s: RawSection) => !!s.hadiths?.length && s.hadiths.every((h) => typeof h.hadithnumber === 'number' && typeof h.text === 'string')
+  if (!valid(bn) || !valid(ar)) throw new Error('unexpected response')
   const arabic = new Map(ar.hadiths.map((h) => [h.hadithnumber, h.text]))
-  return bn.hadiths.map((h) => ({ n: h.hadithnumber, ar: arabic.get(h.hadithnumber) ?? '', bn: h.text, grades: h.grades ?? [] }))
+  return bn.hadiths.map((h) => ({ n: h.hadithnumber, ar: arabic.get(h.hadithnumber) ?? '', bn: h.text, grades: Array.isArray(h.grades) ? h.grades : [] }))
 }
 
 export const isBundledSection = (book: BookId, section: number) => book === 'bukhari' && section === 30

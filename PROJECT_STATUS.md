@@ -1,6 +1,13 @@
-# Project status — 2026-12-05
+# Project status — 2026-12-06
 
-## PWA and privacy (branch feat/pwa-privacy, not yet merged)
+## Production QA audit (branch audit/production-qa)
+- Fixed two high-severity bugs (a backup with no tables could erase data; a bad restored value crashed Home) and
+  several smaller ones. Full report: docs/QA_AUDIT.md.
+- Verified: typecheck, 110 unit tests, production build, Chromium checks.
+- **Not ready for public release:** live Quran APIs and audio, real devices, Safari, Firefox, screen readers,
+  deployment and content review are all outstanding.
+
+## PWA and privacy (merged)
 - Manifest, icons, service worker, offline app shell, update prompt, install button, offline notice and fallbacks.
 - Settings: offline status, optional encyclopedia download, backup/restore, PDF report link, full reset. New `/privacy` page.
 - Privacy audit fixes: spell check off, fuller reset across tabs, tighter CSP. Details and limits: docs/PRIVACY_AND_OFFLINE.md.
@@ -95,4 +102,4 @@
 4. Audio terms are personal/educational use.
 
 ## Next
-Merge feat/pwa-privacy, deploy to HTTPS, live-source verification, then Safari and real-device testing.
+Deploy to HTTPS, live-source verification, then Safari and real-device testing.

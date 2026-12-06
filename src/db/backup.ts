@@ -1,3 +1,4 @@
+import { fromDateKey } from '../lib/date'
 import { sanitizePreferences, type Preferences } from '../stores/preferences'
 import { db, DEED_TYPES, FAST_STATES, GOAL_METRICS, HABIT_AREAS, HABIT_KINDS, PRAYERS, SALAH_STATES } from './schema'
 
@@ -11,7 +12,8 @@ type Check = (v: unknown) => boolean
 const str: Check = (v) => typeof v === 'string' && v.length <= 20_000
 const num: Check = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0
 const bool: Check = (v) => typeof v === 'boolean'
-const date: Check = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)
+/** A real civil date: "2027-02-30" is rejected. */
+const date: Check = (v) => typeof v === 'string' && fromDateKey(v) !== null
 const oneOf = (list: readonly string[]): Check => (v) => list.includes(v as string)
 const opt = (check: Check): Check => (v) => v === undefined || check(v)
 const strList: Check = (v) => Array.isArray(v) && v.length <= 500 && v.every(str)
@@ -54,6 +56,9 @@ export function parseBackup(text: string): Backup {
   if (!data || data.app !== BACKUP_APP || data.schemaVersion !== SCHEMA_VERSION || typeof data.tables !== 'object' || !data.tables) {
     throw new Error('not a backup')
   }
+  // Restoring replaces everything, so a file that holds none of the tables must not pass as "0 records".
+  const found = data.tables
+  if (Array.isArray(found) || !Object.keys(shapes).some((name) => Array.isArray(found[name]))) throw new Error('no tables')
   const tables: Record<string, Row[]> = {}
   for (const [name, shape] of Object.entries(shapes)) {
     const rows: unknown = data.tables[name] ?? []

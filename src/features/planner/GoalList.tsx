@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Minus, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Bar, Button, IconButton } from '../../components/ui/primitives'
-import { newId, saveGoal } from '../../db/repo'
+import { bumpGoal, newId, saveGoal } from '../../db/repo'
 import { db, GOAL_METRICS, type GoalMetric } from '../../db/schema'
 import { goalValue, summarise } from '../../db/stats'
 import { useI18n } from '../../i18n'
@@ -49,8 +49,8 @@ export function GoalList({ dates }: { dates: string[] }) {
                 <span className="text-sm text-muted">{num(value)}/{num(g.target)}</span>
                 {g.metric === 'manual' && (
                   <>
-                    <IconButton icon={Minus} label={`${g.title}: ${tx('কমান', 'decrease')}`} onClick={() => void saveGoal({ ...g, manual: Math.max(0, g.manual - 1) })} />
-                    <IconButton icon={Plus} label={`${g.title}: ${tx('বাড়ান', 'increase')}`} onClick={() => void saveGoal({ ...g, manual: g.manual + 1 })} />
+                    <IconButton icon={Minus} label={`${g.title}: ${tx('কমান', 'decrease')}`} onClick={() => void bumpGoal(g.id, -1)} />
+                    <IconButton icon={Plus} label={`${g.title}: ${tx('বাড়ান', 'increase')}`} onClick={() => void bumpGoal(g.id, 1)} />
                   </>
                 )}
                 <IconButton icon={Pencil} label={`${tx('লক্ষ্য সম্পাদনা', 'Edit goal')}: ${g.title}`} onClick={() => { setEditing(g.id); setTitle(g.title); setMetric(g.metric); setTarget(String(g.target)) }} />

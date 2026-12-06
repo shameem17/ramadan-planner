@@ -6,6 +6,7 @@ import { Button, buttonClass, EmptyState, IconButton, Note } from '../../compone
 import { useBookmarks } from '../../components/ui/TextActions'
 import { toggleBookmark } from '../../db/repo'
 import { useI18n } from '../../i18n'
+import { scrollBehavior } from '../../lib/motion'
 import { useOnline } from '../../lib/useOnline'
 import { surahs } from '../../services/surahs'
 import { usePreferences } from '../../stores/preferences'
@@ -19,7 +20,7 @@ import { useRecitation } from './useRecitation'
 
 function NotFound({ title }: { title: string }) {
   const { tx } = useI18n()
-  return <EmptyState title={title} action={<Link to="/quran" className={buttonClass()}>{tx('কুরআনের তালিকা', 'Quran index')}</Link>} />
+  return <EmptyState page title={title} action={<Link to="/quran" className={buttonClass()}>{tx('কুরআনের তালিকা', 'Quran index')}</Link>} />
 }
 
 export function ReaderPage() {
@@ -62,7 +63,7 @@ function Reader({ segments, focusKey, surahId, juz }: { segments: Array<{ surah:
   // Follow the recitation.
   const { activeKey } = player
   useEffect(() => {
-    if (activeKey) document.getElementById(`ayah-${activeKey.replace(':', '-')}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    if (activeKey) document.getElementById(`ayah-${activeKey.replace(':', '-')}`)?.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() })
   }, [activeKey])
 
   // Stable callback so that only the ayahs whose state changed re-render.

@@ -32,3 +32,16 @@ describe('backup', () => {
     expect(() => parseBackup(JSON.stringify({ app: 'ramadan-companion', schemaVersion: 1, tables: { fasting: [{ date: 'x', status: 'fasted' }] } }))).toThrow()
   })
 })
+
+describe('backup files that must not replace data', () => {
+  const file = (tables: unknown) => JSON.stringify({ app: 'ramadan-companion', schemaVersion: 1, tables })
+  it('rejects a file with no tables', () => {
+    for (const tables of [{}, [], { other: [] }]) expect(() => parseBackup(file(tables))).toThrow()
+  })
+  it('rejects dates that do not exist', () => {
+    for (const date of ['2027-02-30', '2027-99-99']) expect(() => parseBackup(file({ journal: [{ date, text: 'x' }] }))).toThrow()
+  })
+  it('still accepts a backup with only some tables', () => {
+    expect(parseBackup(file({ journal: [{ date: '2027-02-10', text: 'x' }] })).tables.journal).toHaveLength(1)
+  })
+})
