@@ -72,5 +72,8 @@ export async function cached<T>(key: string, loaders: Array<() => Promise<T>>): 
   throw failure
 }
 
+/** Every saved item whose key starts with `prefix`. */
+export const cachedEntries = (prefix: string) => cache.items.where('key').startsWith(prefix).toArray().catch(() => [] as Array<{ key: string; value: unknown }>)
+
 export const cachedKeys = () => cache.items.toCollection().primaryKeys().catch(() => [] as string[])
 export const clearContentCache = () => cache.items.clear()

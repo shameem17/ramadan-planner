@@ -7,6 +7,7 @@ import { useBookmarks } from '../../components/ui/TextActions'
 import { useI18n } from '../../i18n'
 import { loadAllHadith, loadHadith, loadIndex } from '../../services/hadeethenc'
 import { useContent } from '../../services/useContent'
+import { BookSearch } from './BookSearch'
 import { inCategory, prepare, search } from './logic'
 import { Back, EncReading, EncRow, Row } from './parts'
 
@@ -101,7 +102,7 @@ export function HadithSearchPage() {
   return (
     <>
       <Back to="/hadith" label={tx('হাদিস', 'Hadith')} />
-      <PageHeader title={tx('হাদিস খুঁজুন', 'Search hadith')} sub={tx('হাদিস বিশ্বকোষে বাংলা বা আরবি শব্দ, অথবা HadeethEnc নম্বর। ছয় গ্রন্থ খুঁজতে অধ্যায় খুলুন।', 'Bengali or Arabic words, or a HadeethEnc number, in the encyclopedia. To search the six books, open a chapter.')} />
+      <PageHeader title={tx('হাদিস খুঁজুন', 'Search hadith')} sub={tx('বাংলা বা আরবি শব্দ, অথবা হাদিস নম্বর, হাদিস বিশ্বকোষে ও ছয় গ্রন্থে।', 'Bengali or Arabic words, or a hadith number, in the encyclopedia and the six collections.')} />
       <input type="search" autoFocus className="field max-w-md" aria-label={tx('খুঁজুন', 'Search')} placeholder={tx('যেমন: রোজা, نية, ৪৪৯৮', 'e.g. রোজা, نية, 4498')} value={query} onChange={(e) => setParams(e.target.value ? { q: e.target.value } : {}, { replace: true })} />
       {all.error || index.error ? <div className="mt-4"><LoadFailure untitled onRetry={() => { all.retry(); index.retry() }} /></div>
         : !ready ? <Loading />
@@ -115,6 +116,7 @@ export function HadithSearchPage() {
             {results.length > limit && <Button onClick={() => setShown({ query, limit: limit + PAGE })}>{tx('আরও দেখুন', 'Show more')}</Button>}
           </>
         )}
+      <div className="mt-10"><BookSearch query={deferred} /></div>
     </>
   )
 }
