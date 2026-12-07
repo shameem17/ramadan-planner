@@ -6,7 +6,7 @@ export const NETWORK_SOURCES: Array<{ host: string; when: Text; sees: Text }> = 
   { host: 'api.alquran.cloud', when: ['QuranEnc না পাওয়া গেলে বিকল্প হিসেবে', 'Fallback when QuranEnc fails'], sees: ['কোন সূরা', 'Which surah'] },
   { host: 'cdn.jsdelivr.net', when: ['সংরক্ষণ না থাকা হাদিস অধ্যায় খুললে', 'Opening a hadith chapter not yet saved'], sees: ['কোন গ্রন্থ ও অধ্যায়', 'Which book and chapter'] },
   { host: 'raw.githubusercontent.com', when: ['jsDelivr না পাওয়া গেলে বিকল্প হিসেবে', 'Fallback when jsDelivr fails'], sees: ['কোন গ্রন্থ ও অধ্যায়', 'Which book and chapter'] },
-  { host: 'cdn.islamic.network', when: ['আপনি তিলাওয়াত চালালে', 'When you play a recitation'], sees: ['কোন ক্বারি, সূরা বা আয়াত', 'Which reciter, surah or ayah'] },
+  { host: 'cdn.islamic.network', when: ['আপনি তিলাওয়াত চালালে বা ডাউনলোড করলে', 'When you play or download a recitation'], sees: ['কোন ক্বারি, সূরা বা আয়াত', 'Which reciter, surah or ayah'] },
 ]
 
 export const PRIVACY_SECTIONS: Array<{ title: Text; items: Text[] }> = [

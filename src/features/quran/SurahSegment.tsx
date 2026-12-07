@@ -16,6 +16,7 @@ export interface ReaderState {
   lastRead?: AyahRef
   khatamActive: boolean
   onPlay: (surah: number, ayah: number) => void
+  onDownload: (surah: number, ayah: number) => void
 }
 
 const SOURCES: Record<QuranSource, [string, string]> = {
@@ -91,7 +92,7 @@ function SegmentText({ id, from, to, state }: { id: number; from: number; to: nu
             <AyahItem key={ayah.n} surah={id} surahName={surah.bn} ayah={ayah} showTranslation={state.showTranslation}
               playing={active && state.isPlaying} highlighted={active || (!state.playingKey && state.focusKey === key)}
               bookmarked={state.bookmarks.has(key)} favorite={state.favorites.has(key)}
-              lastRead={!!state.lastRead && refKey(state.lastRead) === key} khatamActive={state.khatamActive} onPlay={state.onPlay} />
+              lastRead={!!state.lastRead && refKey(state.lastRead) === key} khatamActive={state.khatamActive} onPlay={state.onPlay} onDownload={state.onDownload} />
           )
         })}
       </ol>

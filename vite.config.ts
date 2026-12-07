@@ -12,7 +12,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self' data:",
-  "connect-src 'self' https://quranenc.com https://api.alquran.cloud https://cdn.jsdelivr.net https://raw.githubusercontent.com",
+  "connect-src 'self' https://quranenc.com https://api.alquran.cloud https://cdn.jsdelivr.net https://raw.githubusercontent.com https://cdn.islamic.network",
   "media-src https://cdn.islamic.network",
   "worker-src 'self'",
   "manifest-src 'self'",

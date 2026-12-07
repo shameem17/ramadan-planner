@@ -1,4 +1,4 @@
-import { ArrowLeft, ChevronLeft, ChevronRight, ListMusic, Play, SlidersHorizontal, Star } from 'lucide-react'
+import { ArrowLeft, ChevronLeft, ChevronRight, Download, ListMusic, Play, SlidersHorizontal, Star } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { toast } from '../../components/ui/overlays'
@@ -11,6 +11,8 @@ import { useOnline } from '../../lib/useOnline'
 import { surahs } from '../../services/surahs'
 import { usePreferences } from '../../stores/preferences'
 import { juzOf, juzSegments, parseRef, rangeRefs, refKey } from './logic'
+import { DownloadStatus } from './DownloadStatus'
+import { useAudioDownload } from './useAudioDownload'
 import { PlayerBar } from './PlayerBar'
 import { ReaderSettings } from './ReaderSettings'
 import { SurahSegment, type ReaderState } from './SurahSegment'
@@ -43,6 +45,7 @@ export function JuzPage() {
 function Reader({ segments, focusKey, surahId, juz }: { segments: Array<{ surah: number; from: number; to: number }>; focusKey: string | null; surahId?: number; juz?: number }) {
   const { tx, num, t } = useI18n()
   const showTranslation = usePreferences((s) => s.showTranslation)
+  const reciter = usePreferences((s) => s.reciter)
   const player = useRecitation()
   const online = useOnline()
   const marks = useBookmarks('ayah')
@@ -74,9 +77,13 @@ function Reader({ segments, focusKey, surahId, juz }: { segments: Array<{ surah:
     live.current.playAyahs(queue, queue.findIndex((r) => r.surah === s && r.ayah === a))
   }, [queue])
 
+  const download = useAudioDownload()
+  const startDownload = download.start
+  const onDownload = useCallback((s: number, a: number) => void startDownload(reciter, s, a), [startDownload, reciter])
+
   const focus = jumped ?? focusKey
   const state: ReaderState = {
-    showTranslation, onPlay, focusKey: focus, lastRead,
+    showTranslation, onPlay, onDownload, focusKey: focus, lastRead,
     playingKey: activeKey,
     isPlaying: player.status === 'playing' || player.status === 'loading',
     bookmarks: useMemo(() => new Set(marks?.map((m) => m.ref)), [marks]),
@@ -118,10 +125,13 @@ function Reader({ segments, focusKey, surahId, juz }: { segments: Array<{ surah:
             : `${num(queue.length)} ${tx('আয়াত', 'ayahs')}`}
         </p>
         <div className="flex flex-wrap gap-2">
+          {surah && <Button variant="outline" onClick={() => void download.start(reciter, surah.id)} disabled={download.state?.status === 'downloading'}><Download aria-hidden size={18} />{tx('পুরো সূরা ডাউনলোড', 'Download full surah')}</Button>}
           {surah && <Button variant="primary" onClick={() => player.playSurah(surah.id)}><Play aria-hidden size={18} />{tx('পুরো সূরা শুনুন', 'Play full surah')}</Button>}
           <Button variant={surah ? 'outline' : 'primary'} onClick={() => player.playAyahs(queue)}><ListMusic aria-hidden size={18} />{tx('আয়াত ধরে শুনুন', 'Play verse by verse')}</Button>
         </div>
       </div>
+
+      {download.state && <DownloadStatus state={download.state} onCancel={download.cancel} onDismiss={download.dismiss} />}
 
       {!online && <Note>{tx('তিলাওয়াতের অডিও অফলাইনের জন্য সংরক্ষণ করা হয় না। শুনতে ইন্টারনেট লাগবে।', 'Recitation audio is not saved for offline use. Listening needs the internet.')}</Note>}
 
