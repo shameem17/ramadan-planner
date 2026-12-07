@@ -81,7 +81,7 @@ export function HijriCalendar() {
           <div className="mt-4 space-y-3">
             <Segmented legend={tx('চাঁদ দেখা অনুযায়ী সমন্বয় (দিন)', 'Adjust for moon sighting (days)')} value={offset} onChange={(hijriOffset) => update({ hijriOffset })}
               options={offsets.map((value) => ({ value, label: value > 0 ? `+${num(value)}` : num(value) }))} />
-            <CheckRow label={tx('মাগরিবে নতুন তারিখ শুরু হোক', 'Start the new date at Maghrib')} checked={hijriAtMaghrib} onChange={(hijriAtMaghrib) => update({ hijriAtMaghrib })} />
+            <CheckRow label={tx('মাগরিবে নতুন তারিখ শুরু হোক (হোম, নামাজ, আমল ও পরিকল্পনায়)', 'Start the new date at Maghrib (Home, Prayer, Tracker and Planner)')} checked={hijriAtMaghrib} onChange={(hijriAtMaghrib) => update({ hijriAtMaghrib })} />
           </div>
           <Note>
             {hijriCalendar === 'islamic-umalqura'
