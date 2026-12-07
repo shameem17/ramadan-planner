@@ -62,8 +62,10 @@ light and dark themes, Bengali and English, installable offline app.
 Built but **not verified live**: QuranEnc and AlQuran Cloud text, recitation audio, jsDelivr hadith chapters.
 
 ## Incomplete
-Offline recitation audio; verified Bengali pronunciation; live qibla compass; search across the six books;
-per-prayer minute offsets; Tracker and Planner dates changing at Maghrib.
+Offline recitation playback (replaced by downloading a surah or ayah); verified Bengali pronunciation.
+The former gaps (live qibla compass, search across the six books, per-prayer minute offsets, Tracker and Planner
+dates at Maghrib, recitation download) are now implemented; see PROJECT_STATUS.md for what was and was not
+verified. Still unverified: the live audio host and hadith dataset, real phones' compass sensors, Safari, Firefox.
 
 ## Known limitations
 - English UI still shows Bengali surah names and Bengali dua source lines.
