@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { excerpt, prepareBooks, searchBooks, searchChapters } from './bookSearch'
+import { excerpt, prepareBooks, searchBooks, searchChapters } from './bookSearchLogic'
 
 const entries = prepareBooks([
   { book: 'bukhari', section: 30, hadiths: [{ n: 1901, ar: 'مَنْ صَامَ رَمَضَانَ إِيمَانًا', bn: 'যে ব্যক্তি ঈমানের সাথে রমজানের রোজা রাখে', grades: [] }] },
