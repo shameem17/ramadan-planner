@@ -23,7 +23,7 @@ import { RamadanCalendar } from './RamadanCalendar'
 export function PlannerPage() {
   const { tx, num, date: fmt, time, t } = useI18n()
   const today = useToday()
-  const { hijriOffset, calcMethod, madhab } = usePreferences()
+  const { hijriOffset, calcMethod, madhab, prayerOffsets } = usePreferences()
   const place = usePlace()
   const [params, setParams] = useSearchParams()
   // Year and day live in the address, so a reload keeps the same selection.
@@ -38,7 +38,7 @@ export function PlannerPage() {
   const records = useAllRecords()
   const noted = useLiveQuery(async () => new Set((await db.plans.toArray()).map((p) => p.date)), [])
   const [other] = useState(() => ([0, 1] as const).map((b) => ramadanSeason(new Date(), hijriOffset, b).year))
-  const times = prayerTimes(selected, place, calcMethod, madhab, hijriOffset)
+  const times = prayerTimes(selected, place, calcMethod, madhab, hijriOffset, prayerOffsets)
   const at = records && recordsByDate(records)
   const choose = (next: { y?: 0 | 1; day?: number }) => {
     const y = next.y ?? back

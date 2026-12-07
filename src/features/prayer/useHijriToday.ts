@@ -11,9 +11,9 @@ import { useNow, usePlace } from './usePrayer'
 export function useHijriToday(): { civil: Date; offset: number; hijri: HijriDate | null; afterMaghrib: boolean } {
   const now = useNow(15_000)
   const place = usePlace()
-  const { calcMethod, madhab, hijriOffset, hijriAtMaghrib } = usePreferences()
+  const { calcMethod, madhab, hijriOffset, hijriAtMaghrib, prayerOffsets } = usePreferences()
   const today = civilDate(now, place.timeZone)
-  const afterMaghrib = hijriAtMaghrib && now >= prayerTimes(today, place, calcMethod, madhab, hijriOffset).maghrib
+  const afterMaghrib = hijriAtMaghrib && now >= prayerTimes(today, place, calcMethod, madhab, hijriOffset, prayerOffsets).maghrib
   const civil = afterMaghrib ? addDays(today, 1) : today
   try {
     return { civil, offset: hijriOffset, hijri: toHijri(civil, hijriOffset), afterMaghrib }

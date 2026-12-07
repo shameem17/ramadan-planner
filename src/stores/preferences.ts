@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { RECITER_IDS, type ReciterId } from '../services/audio'
 import { MAX_HIJRI_OFFSET, MIN_HIJRI_OFFSET } from '../lib/date'
+import { MAX_PRAYER_OFFSET, NO_OFFSETS, TIME_KEYS, type PrayerOffsets } from '../services/prayer'
 
 export const LANGUAGES = ['bn', 'en'] as const
 export const THEMES = ['system', 'light', 'dark'] as const
@@ -39,6 +40,8 @@ export interface Preferences {
   hijriAtMaghrib: boolean
   calcMethod: CalcMethod
   madhab: Madhab
+  /** Minutes added to each calculated time. */
+  prayerOffsets: PrayerOffsets
   showTranslation: boolean
 }
 
@@ -55,6 +58,7 @@ export const defaultPreferences: Preferences = {
   hijriAtMaghrib: false,
   calcMethod: 'Karachi',
   madhab: 'hanafi',
+  prayerOffsets: NO_OFFSETS,
   showTranslation: true,
 }
 
@@ -62,6 +66,16 @@ const oneOf = <T extends string | number>(options: readonly T[], value: unknown,
   options.includes(value as T) ? (value as T) : fallback
 
 /** Stored data is untrusted: it may be hand-edited or from an older version. */
+function sanitizeOffsets(input: unknown): PrayerOffsets {
+  const raw = (typeof input === 'object' && input !== null ? input : {}) as Record<string, unknown>
+  const out = { ...NO_OFFSETS }
+  for (const key of TIME_KEYS) {
+    const v = raw[key]
+    if (typeof v === 'number' && Number.isInteger(v) && Math.abs(v) <= MAX_PRAYER_OFFSET) out[key] = v
+  }
+  return out
+}
+
 export function sanitizePreferences(input: unknown): Preferences {
   const raw = (typeof input === 'object' && input !== null ? input : {}) as Record<string, unknown>
   const d = defaultPreferences
@@ -77,6 +91,7 @@ export function sanitizePreferences(input: unknown): Preferences {
     repeat: oneOf<Repeat>(REPEATS, raw.repeat, d.repeat),
     calcMethod: oneOf(CALC_METHODS, raw.calcMethod, d.calcMethod),
     madhab: oneOf(MADHABS, raw.madhab, d.madhab),
+    prayerOffsets: sanitizeOffsets(raw.prayerOffsets),
     showTranslation: typeof raw.showTranslation === 'boolean' ? raw.showTranslation : d.showTranslation,
     hijriAtMaghrib: typeof raw.hijriAtMaghrib === 'boolean' ? raw.hijriAtMaghrib : d.hijriAtMaghrib,
     hijriOffset:
