@@ -4,6 +4,7 @@ import { DayText } from '../../components/ui/DayText'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { IconButton, Loading, Note, Section } from '../../components/ui/primitives'
 import { useI18n } from '../../i18n'
+import { useHijriToday } from '../prayer/useHijriToday'
 import { addDays, fromDateKey, ramadanSeason, toDateKey, toHijri } from '../../lib/date'
 import { scrollBehavior } from '../../lib/motion'
 import { useToday } from '../../lib/useToday'
@@ -19,6 +20,7 @@ import { useDay } from './useDay'
 export function TrackerPage() {
   const { t, tx, num, date: fmt } = useI18n()
   const today = useToday()
+  const afterMaghrib = useHijriToday().afterMaghrib
   const offset = usePreferences((s) => s.hijriOffset)
   const navigate = useNavigate()
   const todayKey = toDateKey(today)
@@ -26,9 +28,13 @@ export function TrackerPage() {
   const selected = (param ? fromDateKey(param) : null) ?? addDays(today, 0)
   const key = toDateKey(selected)
   const day = useDay(key)
-  const hijri = toHijri(selected, offset)
-  const season = ([0, 1] as const).map((back) => ramadanSeason(today, offset, back)).find((s) => s.days.some((d) => toDateKey(d) === key))
-  const ramadanDay = season ? season.days.findIndex((d) => toDateKey(d) === key) + 1 : 0
+  // After Maghrib (if chosen) the date shown is the next Islamic day's. Records stay under the civil date.
+  const evening = afterMaghrib && key === todayKey
+  const labelDate = evening ? addDays(selected, 1) : selected
+  const labelKey = toDateKey(labelDate)
+  const hijri = toHijri(labelDate, offset)
+  const season = ([0, 1] as const).map((back) => ramadanSeason(today, offset, back)).find((s) => s.days.some((d) => toDateKey(d) === labelKey))
+  const ramadanDay = season ? season.days.findIndex((d) => toDateKey(d) === labelKey) + 1 : 0
   // Future days can be opened and planned, but nothing can be recorded as done yet.
   const locked = key > todayKey
   const go = (d: Date) => navigate(toDateKey(d) === todayKey ? '/tracker' : `/tracker/${toDateKey(d)}`)
@@ -55,6 +61,7 @@ export function TrackerPage() {
           </div>
         }
       />
+      {evening && <div className="mb-4"><Note>{tx('মাগরিব পার হয়েছে, তাই তারিখ ও রমজানের দিন পরের দিনের দেখানো হচ্ছে। আজকের আমল আগের মতোই এই ক্যালেন্ডার-তারিখে জমা হয়।', 'Maghrib has passed, so the Hijri date and Ramadan day shown are the next day’s. Today’s records are still saved under this calendar date.')}</Note></div>}
       {season && <DayStrip days={season.days} selected={key} today={todayKey} onPick={go} />}
       {locked && <div className="mb-4"><Note>{tx('এই দিনটি এখনো আসেনি। আপনি পরিকল্পনা ও নোট লিখতে এবং অভ্যাস সাজাতে পারেন; আমল লেখা যাবে দিনটি এলে।', 'This day has not arrived. You can write plans and notes and set up habits; worship can be recorded once the day comes.')}</Note></div>}
       {!day || day.date !== key ? <Loading /> : (

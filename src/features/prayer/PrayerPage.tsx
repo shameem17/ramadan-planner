@@ -20,10 +20,10 @@ import { usePrayer } from './usePrayer'
 export function PrayerPage() {
   const { tx, date: fmt } = useI18n()
   const { now, place, isDefault, civil, today, next } = usePrayer()
-  const { calcMethod, madhab, hijriOffset } = usePreferences()
+  const { calcMethod, madhab, hijriOffset, prayerOffsets } = usePreferences()
   const [dayOffset, setDayOffset] = useState(0)
   const shown = addDays(civil, dayOffset)
-  const times = dayOffset === 0 ? today : prayerTimes(shown, place, calcMethod, madhab, hijriOffset)
+  const times = dayOffset === 0 ? today : prayerTimes(shown, place, calcMethod, madhab, hijriOffset, prayerOffsets)
   const nextIsShown = next && toDateKey(civilDate(next.at, place.timeZone)) === toDateKey(shown)
 
   return (

@@ -8,7 +8,7 @@ crash reporting or cookies were found.
 
 | Area | Finding |
 |---|---|
-| Requests | One `fetch` (`services/content.ts`, `credentials: omit`, `no-referrer`) and one audio element. GET only. |
+| Requests | One `fetch` place (`services/content.ts`, `credentials: omit`, `no-referrer`; also used to download a recitation file when asked) and one audio element. GET only. |
 | Hosts | quranenc.com, api.alquran.cloud, cdn.jsdelivr.net, raw.githubusercontent.com, cdn.islamic.network. Enforced by CSP. |
 | Request content | Surah, hadith book/chapter, reciter/ayah. Nothing typed or recorded by the user. |
 | Bundle | No `sendBeacon`, XHR, WebSocket, EventSource or `document.cookie`. Other URLs in it are library error text, XML namespaces and one user-clicked source link. |
@@ -37,7 +37,9 @@ Settings shows when that has happened.
 | Duas; surahs 1, 67, 93–114; Bukhari chapter 30 | Yes |
 | Other surahs and six-book chapters | Only after opening each once |
 | Daily hadith, encyclopedia reading and search | After "Save for offline" (about 12 MB), or per file already opened |
-| Recitation audio | **No.** The app saves none. |
+| Recitation audio | **No** playback offline. A surah or ayah can be downloaded as a file to the device's downloads; the app keeps no copy. |
+| Hadith search across the six books | Chapters saved on the device only; saving a collection is explicit and fetches one file per chapter |
+| Live qibla compass | Yes (device sensor; needs HTTPS; readings are not stored or sent) |
 
 ## Updates
 A new version waits until the user presses "Update now". Unchanged content files are not downloaded again.

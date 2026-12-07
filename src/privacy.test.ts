@@ -12,7 +12,7 @@ const cspHosts = (directive: string) => (csp.match(new RegExp(`"${directive} ([^
 /* Guards against a future change quietly adding a way for data to leave the device. */
 describe('privacy', () => {
   it('lists on the privacy page exactly the hosts the security policy allows', () => {
-    expect([...cspHosts('connect-src'), ...cspHosts('media-src')].sort()).toEqual(NETWORK_SOURCES.map((s) => s.host).sort())
+    expect([...new Set([...cspHosts('connect-src'), ...cspHosts('media-src')])].sort()).toEqual(NETWORK_SOURCES.map((s) => s.host).sort())
   })
   it('makes requests from one place only', () => {
     expect(filesMatching(/\bfetch\(/)).toEqual(['src/services/content.ts'])

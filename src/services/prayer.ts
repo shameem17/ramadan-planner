@@ -19,6 +19,10 @@ export const PLACES = [
 
 export const TIME_KEYS = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'] as const
 export type TimeKey = (typeof TIME_KEYS)[number]
+/** Personal minutes added to each calculated time, e.g. to match the local mosque timetable. */
+export type PrayerOffsets = Record<TimeKey, number>
+export const MAX_PRAYER_OFFSET = 30
+export const NO_OFFSETS: PrayerOffsets = { fajr: 0, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 }
 export const TIME_NAMES: Record<TimeKey, [string, string]> = {
   fajr: ['ফজর', 'Fajr'], sunrise: ['সূর্যোদয়', 'Sunrise'], dhuhr: ['জোহর', 'Dhuhr'], asr: ['আসর', 'Asr'], maghrib: ['মাগরিব', 'Maghrib'], isha: ['ইশা', 'Isha'],
 }
@@ -32,11 +36,12 @@ const UMM_AL_QURA_RAMADAN_EXTRA = 30
 const isRamadan = (date: Date, hijriOffset: number) => hijriCalendar !== null && toHijri(date, hijriOffset).month === RAMADAN
 
 /** The exact Adhan parameters used, so the screen can show what the numbers come from. */
-export function calculationParameters(date: Date, at: Place, method: CalcMethod, madhab: Madhab, hijriOffset = 0) {
+export function calculationParameters(date: Date, at: Place, method: CalcMethod, madhab: Madhab, hijriOffset = 0, offsets: PrayerOffsets = NO_OFFSETS) {
   const params = CalculationMethod[method]()
   params.madhab = madhab === 'hanafi' ? AdhanMadhab.Hanafi : AdhanMadhab.Shafi
   params.highLatitudeRule = HighLatitudeRule.recommended(new Coordinates(at.lat, at.lng))
   if (method === 'UmmAlQura' && isRamadan(date, hijriOffset)) params.adjustments.isha = UMM_AL_QURA_RAMADAN_EXTRA
+  for (const key of TIME_KEYS) params.adjustments[key] += offsets[key]
   return params
 }
 
@@ -44,8 +49,8 @@ export function calculationParameters(date: Date, at: Place, method: CalcMethod,
  * Times for a civil date at the place (see lib/timezone `civilDate`). A time that does not occur
  * (polar day or night) is an invalid Date.
  */
-export function prayerTimes(date: Date, at: Place, method: CalcMethod, madhab: Madhab, hijriOffset = 0): Record<TimeKey, Date> {
-  const params = calculationParameters(date, at, method, madhab, hijriOffset)
+export function prayerTimes(date: Date, at: Place, method: CalcMethod, madhab: Madhab, hijriOffset = 0, offsets: PrayerOffsets = NO_OFFSETS): Record<TimeKey, Date> {
+  const params = calculationParameters(date, at, method, madhab, hijriOffset, offsets)
   const compute = (day: Date) => new PrayerTimes(new Coordinates(at.lat, at.lng), day, params)
   let t = compute(date)
   /*
@@ -66,11 +71,11 @@ export interface Moment<K extends TimeKey = TimeKey> { key: K; at: Date }
  * First occurrence of any of `keys` after `now`. Yesterday is included because at high latitudes
  * Isha can fall after midnight. Null when none occurs (polar regions).
  */
-export function nextOf<K extends TimeKey>(keys: readonly K[], now: Date, at: Place, method: CalcMethod, madhab: Madhab, hijriOffset = 0): Moment<K> | null {
+export function nextOf<K extends TimeKey>(keys: readonly K[], now: Date, at: Place, method: CalcMethod, madhab: Madhab, hijriOffset = 0, offsets: PrayerOffsets = NO_OFFSETS): Moment<K> | null {
   const today = civilDate(now, at.timeZone)
   let best: Moment<K> | null = null
   for (const shift of [-1, 0, 1, 2]) {
-    const times = prayerTimes(addDays(today, shift), at, method, madhab, hijriOffset)
+    const times = prayerTimes(addDays(today, shift), at, method, madhab, hijriOffset, offsets)
     for (const key of keys) {
       // Comparisons with an invalid Date are false, so missing times are skipped.
       if (times[key] > now && (!best || times[key] < best.at)) best = { key, at: times[key] }
@@ -79,8 +84,8 @@ export function nextOf<K extends TimeKey>(keys: readonly K[], now: Date, at: Pla
   return best
 }
 
-export const nextPrayer = (now: Date, at: Place, method: CalcMethod, madhab: Madhab, hijriOffset = 0) =>
-  nextOf(PRAYER_KEYS, now, at, method, madhab, hijriOffset)
+export const nextPrayer = (now: Date, at: Place, method: CalcMethod, madhab: Madhab, hijriOffset = 0, offsets: PrayerOffsets = NO_OFFSETS) =>
+  nextOf(PRAYER_KEYS, now, at, method, madhab, hijriOffset, offsets)
 
 /** Degrees clockwise from true north (not magnetic north). */
 export const qiblaBearing = (at: Place) => Qibla(new Coordinates(at.lat, at.lng))

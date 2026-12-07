@@ -1,5 +1,5 @@
 import sections from '../content/hadithSections.json'
-import { bundled, cached, fetchJson } from './content'
+import { bundled, cached, cachedEntries, fetchJson } from './content'
 
 export interface Hadith { n: number; ar: string; bn: string; grades: Array<{ name: string; grade: string }> }
 
@@ -38,6 +38,44 @@ async function remote(base: string, book: BookId, section: number): Promise<Hadi
 }
 
 export const isBundledSection = (book: BookId, section: number) => book === 'bukhari' && section === 30
+
+export interface SavedSection { book: BookId; section: number; hadiths: Hadith[] }
+const isHadith = (h: unknown): h is Hadith => typeof h === 'object' && h !== null && typeof (h as Hadith).n === 'number' && typeof (h as Hadith).bn === 'string' && typeof (h as Hadith).ar === 'string'
+
+/** Chapters already on this device (saved earlier, plus the bundled one). Nothing is fetched. */
+export async function savedSections(): Promise<SavedSection[]> {
+  const out: SavedSection[] = []
+  for (const { key, value } of await cachedEntries('hadith:')) {
+    const [, book, section] = key.split(':')
+    if (!BOOKS.some((b) => b.id === book) || !Array.isArray(value) || !value.every(isHadith)) continue
+    out.push({ book: book as BookId, section: Number(section), hadiths: value })
+  }
+  if (!out.some((s) => s.book === 'bukhari' && s.section === 30)) {
+    try { out.push({ book: 'bukhari', section: 30, hadiths: await loadSection('bukhari', 30) }) } catch { /* The bundled copy missing only means one chapter less to search. */ }
+  }
+  return out
+}
+
+/**
+ * Saves every chapter of a book on this device so it can be searched. Each chapter is one request that
+ * reveals only the book and chapter number. Returns the chapters that could not be fetched.
+ */
+export async function saveBook(book: BookId, { signal, onProgress }: { signal: AbortSignal; onProgress: (done: number, total: number) => void }): Promise<number[]> {
+  const have = new Set((await savedSections()).filter((s) => s.book === book).map((s) => s.section))
+  const todo = sectionsOf(book).map(([n]) => n).filter((n) => !have.has(n))
+  const failed: number[] = []
+  let done = 0
+  onProgress(0, todo.length)
+  const queue = [...todo]
+  const worker = async () => {
+    for (let n = queue.shift(); n !== undefined && !signal.aborted; n = queue.shift()) {
+      try { await loadSection(book, n) } catch { failed.push(n) }
+      onProgress(++done, todo.length)
+    }
+  }
+  await Promise.all([worker(), worker(), worker()])
+  return failed
+}
 
 export function loadSection(book: BookId, section: number): Promise<Hadith[]> {
   if (isBundledSection(book, section)) return bundled('hadith/bukhari-30.json') as Promise<Hadith[]>

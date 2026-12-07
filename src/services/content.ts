@@ -15,7 +15,7 @@ export async function fetchJson(url: string): Promise<unknown> {
   }
 }
 
-class HttpError extends Error {
+export class HttpError extends Error {
   readonly status: number
   constructor(status: number) {
     super(`HTTP ${status}`)
@@ -27,6 +27,30 @@ async function request(url: string): Promise<unknown> {
   const res = await fetch(url, { signal: AbortSignal.timeout(10_000), credentials: 'omit', referrerPolicy: 'no-referrer' })
   if (!res.ok) throw new HttpError(res.status)
   return res.json()
+}
+
+export interface DownloadOptions { signal: AbortSignal; onProgress: (received: number, total: number) => void }
+
+/**
+ * Fetches one public file (a recitation) into memory so the person can save it. Nothing is kept by
+ * the app: it is not cached, and no personal data is sent. `total` is 0 when the size is unknown.
+ */
+export async function downloadFile(url: string, { signal, onProgress }: DownloadOptions): Promise<Blob> {
+  const res = await fetch(url, { signal, credentials: 'omit', referrerPolicy: 'no-referrer' })
+  if (!res.ok) throw new HttpError(res.status)
+  const total = Number(res.headers.get('content-length')) || 0
+  if (!res.body) return res.blob()
+  const reader = res.body.getReader()
+  const parts: Uint8Array<ArrayBuffer>[] = []
+  let received = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    parts.push(value as Uint8Array<ArrayBuffer>)
+    received += value.length
+    onProgress(received, total)
+  }
+  return new Blob(parts, { type: res.headers.get('content-type') ?? 'audio/mpeg' })
 }
 
 export const bundled = (path: string) => fetchJson(`./content/${path}`)
@@ -47,6 +71,9 @@ export async function cached<T>(key: string, loaders: Array<() => Promise<T>>): 
   }
   throw failure
 }
+
+/** Every saved item whose key starts with `prefix`. */
+export const cachedEntries = (prefix: string) => cache.items.where('key').startsWith(prefix).toArray().catch(() => [] as Array<{ key: string; value: unknown }>)
 
 export const cachedKeys = () => cache.items.toCollection().primaryKeys().catch(() => [] as string[])
 export const clearContentCache = () => cache.items.clear()

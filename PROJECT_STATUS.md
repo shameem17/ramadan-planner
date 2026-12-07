@@ -13,7 +13,7 @@
 - Privacy audit fixes: spell check off, fuller reset across tabs, tighter CSP. Details and limits: docs/PRIVACY_AND_OFFLINE.md.
 - Verified: typecheck, 105 unit tests, production build, 62 Chromium checks with the server stopped, fresh-install offline run.
 - Not verified: real devices, Safari, Firefox, screen readers, HTTPS deployment, live content APIs and audio.
-- Offline audio is not supported. Main JS chunk is about 266 kB gzipped.
+- Offline audio playback is not supported; audio can be downloaded as files. Main JS chunk is about 266 kB gzipped.
 
 ## Ramadan Progress and Analytics (merged)
 - Progress has four sections: Summary (daily, weekly, whole period), Fasting and Salah, Quran (with khatam),
@@ -39,9 +39,15 @@
 - Verified: typecheck, 77 unit tests in five device timezones, production build, 28 Chromium checks
   (incl. denied/granted geolocation, 320px largest text, axe in both languages and themes).
 - Not verified: times against an official local timetable, real phones, Safari, Firefox, screen readers.
-- Limits: no live compass; no per-prayer minute offsets; city names are English (except presets) and some use
-  older spellings; timezone lookup is approximate near borders (editable). Tracker and Planner dates still
-  follow the device's day and change at midnight.
+- Added (missing-modules): per-prayer minute offsets (±30 per time, in Calculation settings; applied to every
+  time, countdown, suhoor/iftar and the Maghrib date change), a live qibla compass (device sensor, manual
+  magnetic declination, aligned state, clear unsupported/denied/no-north messages), and the optional Maghrib date
+  change now also in Tracker (date and Ramadan day shown for the next Islamic day; records stay under the civil
+  date) and Planner (default selection moves to the next day).
+- Verified: 130 unit tests; Chromium checks with a simulated orientation sensor and a faked clock. Not verified:
+  the compass on a real phone (iOS permission flow, Android sensor accuracy), declination is user-entered.
+- Limits: city names are English (except presets) and some use older spellings; timezone lookup is approximate
+  near borders (editable).
 
 ## Hadith and Dua libraries (merged)
 - Hadith: HadeethEnc encyclopedia (1,925, bundled) with chapter browsing, search, grade, takhrij, narrator opening,
@@ -50,8 +56,13 @@
   local bookmarks. No verified Bengali pronunciation exists in our sources, and none is shown.
 - Verified: typecheck, 49 unit tests, production build, Chromium checks (bookmarks across reload, 320px, axe on
   7 routes in both themes, no external requests on these screens).
-- Limits: global search covers the encyclopedia only (six books: per chapter). First search loads about 12 MB of
-  bundled files (uncompressed). Offline use needs the download in Settings.
+- Added (missing-modules): search across the six collections. Full text covers chapters saved on the device
+  (plus bundled Bukhari 30); chapter titles are searched in all six. A "Save collections for searching" panel
+  fetches a whole book (one request per chapter, three at a time, cancellable, progress shown).
+- Verified: unit tests for matching (Bengali, Arabic without vowel marks, numbers, titles); Chromium with mocked
+  chapters (save, search, reload offline). Not verified against the real dataset: chapter count, size and speed.
+- Limits: first encyclopedia search loads about 12 MB of bundled files (uncompressed). Offline use needs the
+  download in Settings. Six-book full text needs each collection saved first.
 - Before release: compare HadeethEnc files with the official download; scholar review of dua selection and titles.
 
 ## Quran reading module (merged)
@@ -60,7 +71,12 @@
 - Verified: typecheck, 38 unit tests, production build, 39 Chromium checks with **simulated** content and audio
   services (incl. 320px large text and axe in both themes).
 - Not verified: live APIs and audio, real phones, Safari (audio autoplay between ayahs), screen readers.
-- Not included: Bengali transliteration (no verified source), offline audio, verse highlighting during full-surah audio.
+- Added (missing-modules): download of a full surah or a single ayah to the device (browser download, file named
+  with surah, ayah and reciter; progress, cancel, error states; fallback link if the server refuses the fetch).
+  The app keeps no audio itself; playback is still online only.
+- Verified: unit tests; Chromium with a **mocked** audio host (success, 404, blocked). Not verified: the real
+  cdn.islamic.network allowing cross-origin fetch (CORS) and file sizes; if blocked, the fallback opens the file.
+- Not included: Bengali transliteration (no verified source), offline playback, verse highlighting during full-surah audio.
 - Main JS chunk is now about 244 kB gzipped.
 
 ## Ramadan Planner and Daily Tracker (merged into main)
@@ -90,9 +106,8 @@
 - Run `npm run verify:apis`, then open surah 2, play an ayah, open Muslim chapter 13.
 
 ## Not done
-- offline recitation audio.
-- hadith search across chapters; qibla live compass.
-- Tracker and Planner Hijri dates change at midnight (Home and Prayer can change at Maghrib).
+- Offline recitation playback (replaced by the download option, by decision).
+- Live compass on real hardware; real-dataset six-book search; real audio-host download are untested.
 - Not tested: real phones, Safari, Firefox, screen readers, deployment. Main JS chunk is 244 kB gzipped.
 
 ## Before public release

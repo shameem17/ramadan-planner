@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { toDateKey, toHijri } from '../lib/date'
 import { civilDate, wallClock } from '../lib/timezone'
-import { calculationParameters, kaabaDistanceKm, nextPrayer, PLACES, prayerTimes, qiblaBearing, TIME_KEYS, type Place } from './prayer'
+import { calculationParameters, kaabaDistanceKm, nextPrayer, NO_OFFSETS, PLACES, prayerTimes, qiblaBearing, TIME_KEYS, type Place } from './prayer'
 
 const city = (name: string) => PLACES.find((p) => p.nameEn === name)!
 const dhaka = city('Dhaka')
@@ -90,5 +90,28 @@ describe('qibla', () => {
     expect(Math.round(qiblaBearing(city('London')))).toBe(119)
     expect(Math.round(qiblaBearing(city('New York')))).toBe(58)
     expect(Math.round(kaabaDistanceKm(dhaka) / 100)).toBe(52)
+  })
+})
+
+describe('personal minute offsets', () => {
+  const base = prayerTimes(date, dhaka, 'Karachi', 'hanafi')
+  it('moves only the chosen time, by exactly that many minutes', () => {
+    const t = prayerTimes(date, dhaka, 'Karachi', 'hanafi', 0, { ...NO_OFFSETS, maghrib: 3, fajr: -2 })
+    expect(t.maghrib.getTime() - base.maghrib.getTime()).toBe(3 * 60_000)
+    expect(t.fajr.getTime() - base.fajr.getTime()).toBe(-2 * 60_000)
+    expect(t.dhuhr.getTime()).toBe(base.dhuhr.getTime())
+    expect(t.isha.getTime()).toBe(base.isha.getTime())
+  })
+  it('is reflected in the next prayer', () => {
+    const justBefore = new Date(base.maghrib.getTime() - 60_000)
+    expect(nextPrayer(justBefore, dhaka, 'Karachi', 'hanafi')?.key).toBe('maghrib')
+    const later = nextPrayer(justBefore, dhaka, 'Karachi', 'hanafi', 0, { ...NO_OFFSETS, maghrib: 5 })
+    expect(later?.key).toBe('maghrib')
+    expect(later!.at.getTime() - base.maghrib.getTime()).toBe(5 * 60_000)
+  })
+  it('adds to the Umm al-Qura Ramadan extension instead of replacing it', () => {
+    const ramadan = new Date(2027, 1, 12)
+    const plain = calculationParameters(ramadan, dhaka, 'UmmAlQura', 'shafi').adjustments.isha
+    expect(calculationParameters(ramadan, dhaka, 'UmmAlQura', 'shafi', 0, { ...NO_OFFSETS, isha: 4 }).adjustments.isha).toBe(plain + 4)
   })
 })

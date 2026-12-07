@@ -8,7 +8,8 @@ import { Segmented } from '../../components/ui/Segmented'
 import { db } from '../../db/schema'
 import { useAllRecords } from '../../db/useAllRecords'
 import { useI18n } from '../../i18n'
-import { ramadanSeason, toDateKey } from '../../lib/date'
+import { addDays, ramadanSeason, toDateKey } from '../../lib/date'
+import { useHijriToday } from '../prayer/useHijriToday'
 import { useToday } from '../../lib/useToday'
 import { prayerTimes } from '../../services/prayer'
 import { usePreferences } from '../../stores/preferences'
@@ -23,7 +24,9 @@ import { RamadanCalendar } from './RamadanCalendar'
 export function PlannerPage() {
   const { tx, num, date: fmt, time, t } = useI18n()
   const today = useToday()
-  const { hijriOffset, calcMethod, madhab } = usePreferences()
+  // With the Maghrib option on, the evening already belongs to the next Islamic day.
+  const islamicToday = useHijriToday().afterMaghrib ? addDays(today, 1) : today
+  const { hijriOffset, calcMethod, madhab, prayerOffsets } = usePreferences()
   const place = usePlace()
   const [params, setParams] = useSearchParams()
   // Year and day live in the address, so a reload keeps the same selection.
@@ -32,13 +35,13 @@ export function PlannerPage() {
   const keys = season.days.map(toDateKey)
   const todayKey = toDateKey(today)
   const asked = Number(params.get('day'))
-  const index = asked >= 1 && asked <= 30 ? Math.floor(asked) - 1 : Math.max(0, keys.indexOf(todayKey))
+  const index = asked >= 1 && asked <= 30 ? Math.floor(asked) - 1 : Math.max(0, keys.indexOf(toDateKey(islamicToday)))
   const selected = season.days[index]!
   const key = keys[index]!
   const records = useAllRecords()
   const noted = useLiveQuery(async () => new Set((await db.plans.toArray()).map((p) => p.date)), [])
   const [other] = useState(() => ([0, 1] as const).map((b) => ramadanSeason(new Date(), hijriOffset, b).year))
-  const times = prayerTimes(selected, place, calcMethod, madhab, hijriOffset)
+  const times = prayerTimes(selected, place, calcMethod, madhab, hijriOffset, prayerOffsets)
   const at = records && recordsByDate(records)
   const choose = (next: { y?: 0 | 1; day?: number }) => {
     const y = next.y ?? back
@@ -56,7 +59,7 @@ export function PlannerPage() {
           options={([1, 0] as const).map((value) => ({ value, label: `${num(other[value]!)} ${tx('হিজরি', 'AH')}` }))} />}
       />
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-        <RamadanCalendar season={season} selected={index} today={todayKey} noted={noted ?? new Set()} summaries={at && keys.map((k) => daySummary(at(k)))} onSelect={(i) => choose({ day: i + 1 })} />
+        <RamadanCalendar season={season} selected={index} today={toDateKey(islamicToday)} noted={noted ?? new Set()} summaries={at && keys.map((k) => daySummary(at(k)))} onSelect={(i) => choose({ day: i + 1 })} />
         <div className="space-y-8">
           <Section title={`${tx('রমজান', 'Ramadan')} ${num(index + 1)}`} action={<span className="text-muted">{fmt(selected, { weekday: 'long', day: 'numeric', month: 'long' })}</span>}>
             <Link to={`/tracker/${key}`} className={cx(buttonClass('primary'), 'mb-4 w-full')}>{key <= todayKey ? tx('এই দিনের আমল লিখুন', 'Record this day') : tx('এই দিনটি খুলুন', 'Open this day')}</Link>

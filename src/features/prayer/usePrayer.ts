@@ -45,14 +45,14 @@ export const saveLocation = (place: Place) => setMeta('location', place)
 export function usePrayer() {
   const now = useNow()
   const { place, isDefault } = usePlaceState()
-  const { calcMethod, madhab, hijriOffset } = usePreferences()
+  const { calcMethod, madhab, hijriOffset, prayerOffsets } = usePreferences()
   const civil = civilDate(now, place.timeZone)
   return {
     now,
     place,
     isDefault,
     civil,
-    today: prayerTimes(civil, place, calcMethod, madhab, hijriOffset),
-    next: nextPrayer(now, place, calcMethod, madhab, hijriOffset),
+    today: prayerTimes(civil, place, calcMethod, madhab, hijriOffset, prayerOffsets),
+    next: nextPrayer(now, place, calcMethod, madhab, hijriOffset, prayerOffsets),
   }
 }

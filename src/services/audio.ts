@@ -19,4 +19,9 @@ const CDN = 'https://cdn.islamic.network/quran'
 export function ayahAudio(id: ReciterId, surah: number, ayah: number) {
   return `${CDN}/audio/${reciter(id).kbps}/${id}/${surahs[surah - 1]!.before + ayah}.mp3`
 }
+/** Name for a saved file: ASCII only, with the reciter, so files from different reciters never clash. */
+export function audioFileName(id: ReciterId, surah: number, ayah?: number) {
+  const who = id.replace(/^ar\./, '')
+  return ayah ? `surah-${surah}-ayah-${ayah}-${who}.mp3` : `surah-${surah}-${who}.mp3`
+}
 export const surahAudio = (id: ReciterId, surah: number) => `${CDN}/audio-surah/${reciter(id).kbps}/${id}/${surah}.mp3`

@@ -1,4 +1,4 @@
-import { Bookmark, CheckCheck, Copy, Flag, Pause, Play, Star } from 'lucide-react'
+import { Bookmark, CheckCheck, Copy, Download, Flag, Pause, Play, Star } from 'lucide-react'
 import { memo } from 'react'
 import { toast } from '../../components/ui/overlays'
 import { cx, IconButton } from '../../components/ui/primitives'
@@ -20,9 +20,10 @@ interface Props {
   lastRead: boolean
   khatamActive: boolean
   onPlay: (surah: number, ayah: number) => void
+  onDownload: (surah: number, ayah: number) => void
 }
 
-export const AyahItem = memo(function AyahItem({ surah, surahName, ayah, showTranslation, playing, highlighted, bookmarked, favorite, lastRead, khatamActive, onPlay }: Props) {
+export const AyahItem = memo(function AyahItem({ surah, surahName, ayah, showTranslation, playing, highlighted, bookmarked, favorite, lastRead, khatamActive, onPlay, onDownload }: Props) {
   const { tx, num } = useI18n()
   const key = `${surah}:${ayah.n}`
   const name = `${tx('আয়াত', 'ayah')} ${num(ayah.n)}`
@@ -52,6 +53,7 @@ export const AyahItem = memo(function AyahItem({ surah, surahName, ayah, showTra
       )}
       <div className="-ml-2 mt-2 flex flex-wrap items-center">
         <IconButton icon={playing ? Pause : Play} label={`${playing ? tx('থামান', 'Pause') : tx('শুনুন', 'Play')}: ${name}`} onClick={() => onPlay(surah, ayah.n)} />
+        <IconButton icon={Download} label={`${tx('ডাউনলোড (তিলাওয়াত)', 'Download recitation')}: ${name}`} onClick={() => onDownload(surah, ayah.n)} />
         <IconButton icon={Bookmark} active={bookmarked} label={`${tx('বুকমার্ক', 'Bookmark')} ${name}`} onClick={() => toggle('ayah', tx('বুকমার্ক করা হয়েছে', 'Bookmarked'), tx('বুকমার্ক সরানো হয়েছে', 'Bookmark removed'))} />
         <IconButton icon={Star} active={favorite} label={`${tx('প্রিয়', 'Favorite')} ${name}`} onClick={() => toggle('favorite', tx('প্রিয় তালিকায় যোগ হয়েছে', 'Added to favorites'), tx('প্রিয় তালিকা থেকে সরানো হয়েছে', 'Removed from favorites'))} />
         <IconButton icon={Copy} label={`${tx('কপি', 'Copy')} ${name}`} onClick={() => void copy()} />

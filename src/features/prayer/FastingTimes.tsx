@@ -8,7 +8,7 @@ import { Countdown } from './Countdown'
 /** The next end of suhoor (Fajr) and the next iftar (Maghrib), whichever day they fall on. */
 export function FastingTimes({ place, now }: { place: Place; now: Date }) {
   const { tx, time, date } = useI18n()
-  const { calcMethod, madhab, hijriOffset } = usePreferences()
+  const { calcMethod, madhab, hijriOffset, prayerOffsets } = usePreferences()
   const today = civilDate(now, place.timeZone)
   const items = [
     { key: 'fajr', label: tx('সেহরি শেষ', 'Suhoor ends'), note: tx('ফজরের সময়', 'at Fajr') },
@@ -17,7 +17,7 @@ export function FastingTimes({ place, now }: { place: Place; now: Date }) {
   return (
     <section aria-label={tx('সেহরি ও ইফতার', 'Suhoor and iftar')} className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
       {items.map(({ key, label, note }) => {
-        const next = nextOf([key], now, place, calcMethod, madhab, hijriOffset)
+        const next = nextOf([key], now, place, calcMethod, madhab, hijriOffset, prayerOffsets)
         const day = next && civilDate(next.at, place.timeZone)
         return (
           <div key={key} className="rounded-md border border-line bg-surface p-4">
