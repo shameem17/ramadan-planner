@@ -4,7 +4,7 @@ import { Button, Loading, Section } from '../../components/ui/primitives'
 import { useI18n } from '../../i18n'
 import { BOOKS, findBook, saveBook, savedSections, sectionsOf, type BookId } from '../../services/hadith'
 import { useContent } from '../../services/useContent'
-import { excerpt, prepareBooks, searchBooks, searchChapters } from './bookSearch'
+import { excerpt, prepareBooks, searchBooks, searchChapters } from './bookSearchLogic'
 import { Row } from './parts'
 
 const PAGE = 15
