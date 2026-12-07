@@ -16,4 +16,9 @@ describe('sanitizePreferences', () => {
     expect(prayerOffsets).toEqual({ fajr: 5, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: -30 })
     expect(sanitizePreferences({ prayerOffsets: 'x' }).prayerOffsets).toEqual(defaultPreferences.prayerOffsets)
   })
+  it('accepts only a whole-degree declination within ±40', () => {
+    expect(sanitizePreferences({ declination: -13 }).declination).toBe(-13)
+    expect(sanitizePreferences({ declination: 90 }).declination).toBe(0)
+    expect(sanitizePreferences({ declination: 1.5 }).declination).toBe(0)
+  })
 })

@@ -42,6 +42,8 @@ export interface Preferences {
   madhab: Madhab
   /** Minutes added to each calculated time. */
   prayerOffsets: PrayerOffsets
+  /** Local magnetic declination in whole degrees, east positive; used by the live compass only. */
+  declination: number
   showTranslation: boolean
 }
 
@@ -59,6 +61,7 @@ export const defaultPreferences: Preferences = {
   calcMethod: 'Karachi',
   madhab: 'hanafi',
   prayerOffsets: NO_OFFSETS,
+  declination: 0,
   showTranslation: true,
 }
 
@@ -92,6 +95,7 @@ export function sanitizePreferences(input: unknown): Preferences {
     calcMethod: oneOf(CALC_METHODS, raw.calcMethod, d.calcMethod),
     madhab: oneOf(MADHABS, raw.madhab, d.madhab),
     prayerOffsets: sanitizeOffsets(raw.prayerOffsets),
+    declination: typeof raw.declination === 'number' && Number.isInteger(raw.declination) && Math.abs(raw.declination) <= 40 ? raw.declination : d.declination,
     showTranslation: typeof raw.showTranslation === 'boolean' ? raw.showTranslation : d.showTranslation,
     hijriAtMaghrib: typeof raw.hijriAtMaghrib === 'boolean' ? raw.hijriAtMaghrib : d.hijriAtMaghrib,
     hijriOffset:
